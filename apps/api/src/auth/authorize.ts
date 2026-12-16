@@ -60,6 +60,18 @@ async function principalOf(ctx: AppContext, request: FastifyRequest): Promise<No
   return null;
 }
 
+const ADMIN_OPERATIONS = new Set([
+  "get_me", "get_meta", "list_regions", "create_event_ticket", "stream_events",
+  "list_users", "create_user", "update_user",
+  "get_active_configs", "list_config_versions", "get_config_version", "validate_config", "create_config_version", "activate_config_version", "get_config_schema",
+  "list_browser_profiles", "create_browser_profile", "get_browser_concurrency", "get_browser_profile", "update_browser_profile",
+  "run_browser_profile_action", "open_profile_login_session", "get_profile_cookie_summary", "list_browser_hosts", "update_browser_host",
+  "get_human_task", "claim_human_task", "release_human_task", "resolve_human_task", "authorize_vnc",
+  "list_proxies", "get_website_proxy", "set_website_proxy", "create_proxies_bulk", "update_proxy", "delete_proxy", "probe_proxy", "approve_proxy", "revoke_proxy",
+  "list_llm_providers", "put_llm_provider_secret", "test_llm", "get_usage",
+  "get_nexscope_credentials", "put_nexscope_credentials", "delete_nexscope_credentials", "list_source_credentials", "put_source_credentials", "list_source_health",
+]);
+
 const USER_OPERATIONS = new Set(["get_me", "get_meta", "list_regions", "create_run", "preview_run_keywords", "list_runs", "get_run", "get_run_quality_gate", "list_run_queries", "list_run_snapshots", "create_event_ticket", "stream_events", "stream_run_events", "list_run_suppliers", "get_run_supplier", "get_supplier_history", "list_evidence", "get_evidence", "get_evidence_content", "list_human_tasks", "get_human_task", "claim_human_task", "release_human_task", "resolve_human_task", "upload_reference_list", "list_reference_lists", "list_reference_items"]);
 
 export function authorizer(ctx: AppContext): onRequestAsyncHookHandler {
@@ -76,7 +88,8 @@ export function authorizer(ctx: AppContext): onRequestAsyncHookHandler {
     if (!(await emailVerified(ctx, principal.user.id))) throw new ApiError(403, "Cần xác minh email.", "EMAIL_NOT_VERIFIED");
     const operation = request.routeOptions.config.operationId ?? "";
 
-    if (principal.user.role !== "admin" && !USER_OPERATIONS.has(operation)) throw new ApiError(403, "Chức năng dành cho quản trị viên.", "FORBIDDEN");
+    const allowed = principal.user.role === "admin" ? ADMIN_OPERATIONS : USER_OPERATIONS;
+    if (!allowed.has(operation)) throw new ApiError(403, "Tài khoản không có quyền thực hiện thao tác này.", "FORBIDDEN");
     request.principal = principal;
   };
 }

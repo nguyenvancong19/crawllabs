@@ -40,7 +40,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <Link to="/runs" aria-label="SourcingHub — trang chủ" className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
+        <Link to={user?.role === "admin" ? "/configs" : "/runs"} aria-label="SourcingHub — trang chủ" className="flex items-center gap-2.5 rounded-md px-2 py-1.5">
           <span className="grid size-8 place-items-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
             <BoxesIcon aria-hidden className="size-4" />
           </span>
@@ -53,7 +53,7 @@ export function AppSidebar() {
       <SidebarContent>
         <nav aria-label="Điều hướng chính" className="contents">
         {NAV_GROUPS.map((group) => {
-          const items = group.items.filter((item) => hasRole(user?.role, item.minRole));
+          const items = group.items.filter((item) => user?.role === "admin" ? item.minRole === "admin" : hasRole(user?.role, item.minRole));
           if (items.length === 0) return null;
           return (
             <SidebarGroup key={group.label}>

@@ -1,5 +1,3 @@
-import { useAuth } from "@/auth/auth-context";
-import { useUsers } from "@/features/settings/useSettings";
 import { runCostLabel } from "@/features/runs/progress";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -40,22 +38,7 @@ function Metrics({ items }: { items: [string, number][] }) {
   </dl>;
 }
 
-function AdminOverview() {
-  const users = useUsers();
-  if (users.isPending) return <LoadingRows rows={1} />;
-  if (users.isError) return <ErrorState message={users.error.message} onRetry={() => void users.refetch()} />;
-  if (users.data.some(user => !user.run_counts)) return <Metrics items={[["Tài khoản", users.data.length]]} />;
-  const counts = users.data.map(user => user.run_counts ?? {});
-  const total = counts.flatMap(Object.values).reduce((a, b) => a + b, 0);
-  return <Metrics items={[
-    ["Tài khoản", users.data.length], ["Nhiệm vụ có chủ sở hữu", total],
-    ["Hoàn tất", counts.reduce((sum, row) => sum + (row.completed ?? 0), 0)],
-    ["Thất bại", counts.reduce((sum, row) => sum + (row.failed ?? 0), 0)],
-  ]} />;
-}
-
 export function DashboardPage() {
-  const admin = useAuth().user?.role === "admin";
   const runs = useRecentRuns();
   const { data: meta } = useMeta();
   const active = runs.data?.items.filter((r) => isActiveRun(r.status)) ?? [];
@@ -63,9 +46,8 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title={admin ? "Tổng quan quản trị" : "Tổng quan cá nhân"} description="Thống kê cá nhân gồm tối đa 50 nhiệm vụ gần nhất chưa lưu trữ."
+      <PageHeader title="Tổng quan cá nhân" description="Thống kê cá nhân gồm tối đa 50 nhiệm vụ gần nhất chưa lưu trữ."
         actions={<RequireRole role="operator"><Button asChild><Link to="/runs/new"><PlusIcon aria-hidden /> Tạo lần chạy</Link></Button></RequireRole>} />
-      {admin && <><AdminOverview /><h2 className="text-xl font-semibold">Nhiệm vụ của tôi</h2></>}
       {runs.isPending ? <LoadingRows rows={4} /> : runs.isError ? (
         <ErrorState message={runs.error.message} onRetry={() => void runs.refetch()} />
       ) : (

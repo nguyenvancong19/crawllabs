@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 
 import type { ConcurrencySlot } from "@/api/types";
 import { EmptyState, ErrorState, LoadingRows } from "@/components/common/QueryState";
@@ -55,7 +54,7 @@ function SlotsTable({ slots }: { slots: ConcurrencySlot[] }) {
               <TableCell className="whitespace-nowrap">{s.host_id}</TableCell>
               <TableCell><StatusBadge tone={SLOT_STATE_TONE[s.slot_state] ?? "neutral"}>{slotStateLabel(meta, s.slot_state)}</StatusBadge></TableCell>
               <TableCell className="max-w-56 whitespace-normal">
-                {s.run_id ? <Link to="/runs/$runId" params={{ runId: String(s.run_id) }} className="text-primary hover:underline">{s.run_label ?? `#${s.run_id}`}</Link> : "—"}
+                {s.run_id ? (s.run_label ?? `#${s.run_id}`) : "—"}
               </TableCell>
               <TableCell className="max-w-64 whitespace-normal" lang="zh">{s.query_text ?? "—"}</TableCell>
               <TableCell className="tabular whitespace-nowrap">{formatDateTime(s.started_at)}</TableCell>

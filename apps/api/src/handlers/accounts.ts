@@ -165,6 +165,7 @@ export function accountHandlers(ctx: AppContext): Handlers {
     update_user: async (request) => {
       const { user_id: id } = request.params as { user_id: number };
       const body = request.body as z.infer<typeof UserPatch>;
+      if (body.role && id === currentUser(request).id) throw new ApiError(403, "Không thể tự đổi vai trò.", "FORBIDDEN");
       const passwordHash = body.password ? await hashPassword(body.password) : undefined;
       const updated = await ctx.db.transaction().execute(async (tx) => {
         const target = await getUser(tx, id);

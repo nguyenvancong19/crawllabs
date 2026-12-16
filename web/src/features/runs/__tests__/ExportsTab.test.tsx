@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { components } from "@/api/schema";
 import type { ExportCreate, ExportListItem } from "@/api/types";
 import { db } from "@/mocks/db";
-import { renderApp } from "@/test/render";
+import { ExportsTab } from "../results/ExportsTab";
+import { renderComponent } from "@/test/render";
 import { server } from "@/test/server";
 
 type QualityGate = components["schemas"]["QualityGateOut"];
@@ -32,7 +33,7 @@ describe("export actions", () => {
     vi.stubGlobal("URL", DownloadURL);
     let filename = "";
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { filename = this.download; });
-    renderApp("/runs/12?tab=exports", { role: "admin" });
+    renderComponent(() => <ExportsTab runId={12} latestSeq={3} batch={db.runs.find(run => run.id === 12)?.excel_batch ?? undefined} />);
     await userEvent.click(await screen.findByRole("button", { name: /Tải XLSX/ }));
     await waitFor(() => expect(filename).toBe("sourcing-snapshot3-99.xlsx"));
     expect(bearer).toMatch(/^Bearer /);
@@ -44,7 +45,7 @@ describe("export actions", () => {
       http.get("/api/v1/runs/12/exports", () => HttpResponse.json([{ ...item, status: "failed", error: "MinIO unavailable", download_url: null }])),
       http.post("/api/v1/runs/12/exports", async ({ request }) => { retry = await request.json() as ExportCreate; return HttpResponse.json({ export_id: 100 }, { status: 202 }); }),
     );
-    renderApp("/runs/12?tab=exports", { role: "admin" });
+    renderComponent(() => <ExportsTab runId={12} latestSeq={3} batch={db.runs.find(run => run.id === 12)?.excel_batch ?? undefined} />);
     expect(await screen.findByText("MinIO unavailable")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tạo lại file #99" }));
     await waitFor(() => expect(retry).toEqual({ snapshot: 3, format: "xlsx", link_mode: "ui" }));
@@ -55,7 +56,7 @@ describe("quality gate before export", () => {
   it("shows the checks and creates the file normally when the gate only warns", async () => {
     let body: ExportCreate | undefined;
     server.use(http.post("/api/v1/runs/12/exports", async ({ request }) => { body = await request.json() as ExportCreate; return HttpResponse.json({ export_id: 100 }, { status: 202 }); }));
-    renderApp("/runs/12?tab=exports", { role: "admin" });
+    renderComponent(() => <ExportsTab runId={12} latestSeq={3} batch={db.runs.find(run => run.id === 12)?.excel_batch ?? undefined} />);
     expect(await screen.findByRole("heading", { name: "Cần xem lại trước khi gửi khách" })).toBeInTheDocument();
     expect(screen.getByText(/Shortlist trong khu vực \(cần ≥ 10\)/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tạo file" }));
@@ -68,7 +69,7 @@ describe("quality gate before export", () => {
       http.get("/api/v1/runs/12/quality-gate", () => HttpResponse.json(blockedGate)),
       http.post("/api/v1/runs/12/exports", async ({ request }) => { body = await request.json() as ExportCreate; return HttpResponse.json({ export_id: 100 }, { status: 202 }); }),
     );
-    renderApp("/runs/12?tab=exports", { role: "admin" });
+    renderComponent(() => <ExportsTab runId={12} latestSeq={3} batch={db.runs.find(run => run.id === 12)?.excel_batch ?? undefined} />);
     expect(await screen.findByRole("heading", { name: "Chưa đạt — không gửi file này cho khách" })).toBeInTheDocument();
     expect(screen.getByText("买球APP")).toBeInTheDocument();
     const submit = screen.getByRole("button", { name: "Vẫn tạo file (bản nội bộ)" });
@@ -90,7 +91,7 @@ describe("quality gate before export", () => {
         return HttpResponse.json({ type: "about:blank", title: "Error", status: 409, code: "QUALITY_GATE_BLOCKED", detail: "Chưa đạt kiểm tra chất lượng." }, { status: 409, headers: { "Content-Type": "application/problem+json" } });
       }),
     );
-    renderApp("/runs/12?tab=exports", { role: "admin" });
+    renderComponent(() => <ExportsTab runId={12} latestSeq={3} batch={db.runs.find(run => run.id === 12)?.excel_batch ?? undefined} />);
     await userEvent.click(await screen.findByRole("button", { name: "Tạo file" }));
     expect(await screen.findByLabelText(/Lý do vẫn tạo file/)).toBeInTheDocument();
   });
@@ -112,7 +113,7 @@ describe("merged file of an Excel batch", () => {
     let filename = "";
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { filename = this.download; });
 
-    renderApp("/runs/12?tab=exports", { role: "admin" });
+    renderComponent(() => <ExportsTab runId={12} latestSeq={3} batch={db.runs.find(run => run.id === 12)?.excel_batch ?? undefined} />);
     expect(await screen.findByRole("heading", { name: "Cả đợt “20 thương hiệu”" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Tải file tổng hợp của đợt" }));
     await waitFor(() => expect(filename).toBe("nguon-tim-duoc-20-thương-hiệu-0f6c3d5e.xlsx"));
@@ -120,7 +121,7 @@ describe("merged file of an Excel batch", () => {
   });
 
   it("shows no batch section on a run outside a batch", async () => {
-    renderApp("/runs/12?tab=exports", { role: "admin" });
+    renderComponent(() => <ExportsTab runId={12} latestSeq={3} batch={db.runs.find(run => run.id === 12)?.excel_batch ?? undefined} />);
     expect(await screen.findByRole("heading", { name: "Xuất file mới" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Tải file tổng hợp của đợt" })).toBeNull();
   });

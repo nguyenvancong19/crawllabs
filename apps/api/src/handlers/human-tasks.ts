@@ -105,6 +105,7 @@ export function humanTaskHandlers(ctx: AppContext): Handlers {
       const { profile_id: id } = request.params as { profile_id: number };
       if (!(await getProfile(ctx.db, id))) notFound(`profile #${id}`);
       const task = await viaHost(async () => openLoginSession(profileDeps(ctx), id, await siteConfig(ctx)));
+      if (task.runId !== null) throw new ApiError(409, "Profile đang có việc thuộc một lần chạy.", "PROFILE_BUSY");
       return claimBrowserTask(ctx, task.id, currentUser(request).id);
     },
 

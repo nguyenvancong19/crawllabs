@@ -24,6 +24,7 @@ export async function checkRunResource(ctx: AppContext, request: FastifyRequest)
     if (params[key] === undefined) continue;
     const row = await ctx.db.selectFrom(table).select("run_id").where("id", "=", String(params[key])).executeTakeFirst();
     if (!row || (row.run_id === null && currentUser(request).role !== "admin")) throw new ApiError(404, "Không tìm thấy dữ liệu.", "NOT_FOUND");
+    if (row.run_id !== null && currentUser(request).role === "admin") throw new ApiError(403, "Quản trị viên chỉ xử lý phiên trình duyệt hệ thống.", "FORBIDDEN");
     if (row.run_id !== null) await requireRunAccess(ctx, request, Number(row.run_id));
   }
 }

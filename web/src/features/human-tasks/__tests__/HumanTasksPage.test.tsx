@@ -1,3 +1,4 @@
+import { db } from "@/mocks/db";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http } from "msw";
@@ -29,14 +30,15 @@ describe("Human tasks inbox", () => {
   });
 
   it("decides 'mine' by user id, not by the display name", async () => {
-    const { db } = await import("@/mocks/db");
+
     db.humanTasks = db.humanTasks.map((t) => (t.id === 8 ? { ...t, claimed_by: "operator@example.com", claimed_by_user_id: 1 } : t));
     renderApp("/human-tasks", { role: "operator" });
     expect(within((await rows())[0]!).getByText("Người khác đang xử lý")).toBeInTheDocument();
   });
 
   it("offers to continue a task the current user holds", async () => {
-    renderApp("/human-tasks", { role: "admin" });
+    db.humanTasks = db.humanTasks.map(task => task.id === 8 ? { ...task, claimed_by: "operator@example.com", claimed_by_user_id: 2 } : task);
+    renderApp("/human-tasks", { role: "operator" });
     expect(within((await rows())[0]!).getByRole("button", { name: /Tiếp tục/ })).toBeInTheDocument();
   });
 

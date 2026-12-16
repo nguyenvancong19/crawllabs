@@ -23,9 +23,12 @@ describe("System navigation permissions", () => {
       "/", "/runs", "/human-tasks", "/reference-lists",
     ]);
   });
-  it("shows the system group for admins", async () => {
-    renderApp("/runs", { role: "admin" });
+  it.each(["/", "/runs", "/runs/new", "/runs/12", "/human-tasks", "/reference-lists", "/schedules"])("redirects admins from %s to management", async path => {
+    const { router } = renderApp(path, { role: "admin" });
     const nav = await screen.findByRole("navigation", { name: "Điều hướng chính" });
+    expect(router.state.location.pathname).toBe("/configs");
+    expect(screen.queryByText("Tạo lần chạy")).not.toBeInTheDocument();
+    expect(within(nav).getAllByRole("link")).toHaveLength(7);
     expect(within(nav).getByText("Hệ thống")).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Chi phí LLM" })).toBeInTheDocument();
   });
