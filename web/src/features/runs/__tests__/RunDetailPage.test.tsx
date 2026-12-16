@@ -93,20 +93,22 @@ describe("RunDetailPage", () => {
     expect(within(longlist).queryByText("Ngoài khu vực")).not.toBeInTheDocument();
   });
 
-  it("hides operator actions from viewers and archive from operators", async () => {
+  it("limits run management and exports to admins", async () => {
     const { unmount } = renderApp("/runs/11", { role: "viewer" });
     await screen.findByRole("heading", { level: 1 });
     expect(screen.queryByRole("button", { name: /Tính lại/ })).not.toBeInTheDocument();
     unmount();
 
-    renderApp("/runs/11", { role: "operator" });
-    expect(await screen.findByRole("button", { name: /Tính lại/ })).toBeInTheDocument();
+    renderApp("/runs/11?tab=exports", { role: "operator" });
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("button", { name: /Tính lại/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /Xuất file/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Lưu trữ/ })).not.toBeInTheDocument();
   });
 
   it("cancels an active run after confirmation", async () => {
     const user = userEvent.setup();
-    renderApp("/runs/13");
+    renderApp("/runs/13", { role: "admin" });
 
     await user.click(await screen.findByRole("button", { name: "Hủy" }));
     await user.click(await screen.findByRole("button", { name: "Hủy lần chạy" }));

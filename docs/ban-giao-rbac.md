@@ -1,3 +1,5 @@
+**Cập nhật phân quyền** Xem [ma trận mới](audit-rbac.md). Chạy pnpm db:migrate trước khi khởi động phiên bản mới. Migration 0017 thay ràng buộc một danh sách đang dùng toàn hệ thống bằng một danh sách cho mỗi tài khoản. Danh sách đã gắn với lần chạy cũ vẫn được giữ. User có thể chọn dùng danh sách ngay khi nhập. Chỉ Admin đổi danh sách đang dùng sau khi nhập, trong phạm vi tài khoản của mình. Phiên VNC của User yêu cầu việc đã nhận thuộc lần chạy cá nhân. Hồ sơ trình duyệt vẫn là tài nguyên dùng chung của hệ thống.
+
 # Bàn giao UI và quyền truy cập
 
 Nhánh codex/ui-redesign-rbac. [Kiến trúc, kế hoạch, quyền và API](audit-rbac.md). Dùng Ponytail, Unslop, Playwright MCP, Vitest, PostgreSQL và MinIO local. Không thay stack, không thêm migration, không reset cơ sở dữ liệu.

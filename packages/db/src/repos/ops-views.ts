@@ -153,7 +153,7 @@ export async function listSourceHealth(db: Executor) {
   return db.selectFrom("source_health").selectAll().orderBy("key").execute();
 }
 
-export async function listHumanTasks(db: Executor, filters: { id?: number; status?: string; kind?: string; runId?: number; profileId?: number; createdBy?: number }) {
+export async function listHumanTasks(db: Executor, filters: { id?: number; status?: string; kind?: string; runId?: number; profileId?: number; includeGlobal?: boolean; createdBy?: number }) {
   let query = db
     .selectFrom("human_task as t")
     .leftJoin("run as r", "r.id", "t.run_id")
@@ -176,7 +176,7 @@ export async function listHumanTasks(db: Executor, filters: { id?: number; statu
       "t.claimed_at",
       "t.created_at",
     ]);
-  if (filters.createdBy !== undefined) query = query.where((eb) => eb.or([eb("t.run_id", "is", null), eb("r.created_by", "=", String(filters.createdBy))]));
+  if (filters.createdBy !== undefined) query = query.where((eb) => filters.includeGlobal ? eb.or([eb("t.run_id", "is", null), eb("r.created_by", "=", String(filters.createdBy))]) : eb("r.created_by", "=", String(filters.createdBy)));
   if (filters.id !== undefined) query = query.where("t.id", "=", String(filters.id));
   if (filters.status) query = query.where("t.status", "=", filters.status);
   if (filters.kind) query = query.where("t.kind", "=", filters.kind);

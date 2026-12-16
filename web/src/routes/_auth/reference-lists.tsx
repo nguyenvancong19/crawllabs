@@ -4,4 +4,4 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { ReferenceListsPage } from "@/features/reference-lists/ReferenceListsPage";
 
-export const Route = createFileRoute("/_auth/reference-lists")({ component: () => <RequireRole role="admin" fallback={<ForbiddenState role="admin" />}><ReferenceListsPage /></RequireRole> });
+export const Route = createFileRoute("/_auth/reference-lists")({ component: () => <RequireRole role="operator" fallback={<ForbiddenState role="operator" />}><ReferenceListsPage /></RequireRole> });

@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   acquireProfileLease,
   claimTask,
+  listHumanTasks,
   stillClaimedBy,
   updateUser,
   consumeVncToken,
@@ -24,7 +25,7 @@ import {
   setProfileStatus,
   upsertHost,
 } from "../src/index.ts";
-import { createTestDatabase, pgAvailable, type TestDatabase } from "./support.ts";
+import { insertRun, createTestDatabase, pgAvailable, type TestDatabase } from "./support.ts";
 
 let t: TestDatabase;
 const LIMITS = { pages_per_hour: 120, delay_s: [8, 25] as [number, number], max_shops_per_query: 20, active_hours: null };
@@ -115,6 +116,21 @@ describe.skipIf(!pgAvailable)("profile lease (plan v2 §5.5)", () => {
 });
 
 describe.skipIf(!pgAvailable)("human tasks for profiles", () => {
+  it("limits operator screens and inbox to owned runs", async () => {
+    const profileId = await readyProfile("private");
+    const user = await createUser(t.db, { email: "private@example.org", passwordHash: "x", role: "operator" });
+    const runId = await insertRun(t.db);
+    const expiresAt = new Date(Date.now() + 60_000);
+    const task = await openProfileTask(t.db, { profileId, runId, kind: "captcha", reason: "test", expiresAt });
+    await claimTask(t.db, { taskId: task.id, userId: user.id, tokenHash: sha("private"), tokenExpiresAt: expiresAt });
+    expect(await stillClaimedBy(t.db, task.id, user.id)).toBe(false);
+    expect(await listHumanTasks(t.db, { createdBy: user.id })).toHaveLength(0);
+    await t.db.updateTable("run").set({ created_by: String(user.id) }).where("id", "=", String(runId)).execute();
+    expect(await stillClaimedBy(t.db, task.id, user.id)).toBe(true);
+    expect(await listHumanTasks(t.db, { createdBy: user.id })).toHaveLength(1);
+    await resolveTask(t.db, task.id, user.id, false);
+  });
+
   it("keeps one open task per profile, lets one person claim it and spends VNC tokens once", async () => {
     const profileId = await readyProfile("acc-6");
     const alice = await createUser(t.db, { email: "alice@example.com", passwordHash: "x", role: "admin" });

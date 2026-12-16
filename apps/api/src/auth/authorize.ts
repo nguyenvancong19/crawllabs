@@ -60,7 +60,7 @@ async function principalOf(ctx: AppContext, request: FastifyRequest): Promise<No
   return null;
 }
 
-const USER_OPERATIONS = new Set(["get_me", "get_meta", "list_regions", "create_run", "preview_run_keywords", "list_runs", "get_run", "get_run_quality_gate", "cancel_run", "recompute_run", "retry_blocked_queries", "list_run_queries", "list_run_snapshots", "create_event_ticket", "stream_events", "stream_run_events", "list_run_suppliers", "get_run_supplier", "get_supplier_history", "list_run_exports", "list_suppliers", "get_supplier", "list_evidence", "get_evidence", "get_evidence_content", "create_export", "get_export", "download_export"]);
+const USER_OPERATIONS = new Set(["get_me", "get_meta", "list_regions", "create_run", "preview_run_keywords", "list_runs", "get_run", "get_run_quality_gate", "list_run_queries", "list_run_snapshots", "create_event_ticket", "stream_events", "stream_run_events", "list_run_suppliers", "get_run_supplier", "get_supplier_history", "list_evidence", "get_evidence", "get_evidence_content", "list_human_tasks", "get_human_task", "claim_human_task", "release_human_task", "resolve_human_task", "upload_reference_list", "list_reference_lists", "list_reference_items"]);
 
 export function authorizer(ctx: AppContext): onRequestAsyncHookHandler {
   return async (request) => {

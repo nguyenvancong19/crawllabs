@@ -1,3 +1,4 @@
+import { useHasRole } from "@/auth/RequireRole";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { InfoIcon } from "lucide-react";
 
@@ -24,13 +25,14 @@ export function RunDetailPage() {
   const runId = Number(raw);
   const search = routeApi.useSearch();
   const navigate = routeApi.useNavigate();
+  const admin = useHasRole("admin");
   const run = useRun(runId);
   const live = useRunEvents({ runId, enabled: Number.isInteger(runId) && run.isSuccess });
 
   if (run.isPending) return <LoadingRows rows={6} />;
   if (run.isError) return <ErrorState message={run.error.message} onRetry={() => void run.refetch()} />;
 
-  const tab: RunTab = search.tab ?? "short";
+  const tab: RunTab = !admin && search.tab === "exports" ? "short" : search.tab ?? "short";
   const setTab = (next: string) => void navigate({ search: (prev) => ({ ...prev, tab: next as RunTab }), replace: true });
   const { progress } = run.data;
 
@@ -57,7 +59,7 @@ export function RunDetailPage() {
             <TabsTrigger value="outside">Ngoài khu vực</TabsTrigger>
             <TabsTrigger value="queries">Log discovery</TabsTrigger>
             <TabsTrigger value="snapshots">Snapshots</TabsTrigger>
-            <TabsTrigger value="exports">Xuất file</TabsTrigger>
+            {admin && <TabsTrigger value="exports">Xuất file</TabsTrigger>}
           </TabsList>
         </div>
         <TabsContent value="short"><SupplierTab runId={runId} list="short" /></TabsContent>
@@ -65,7 +67,7 @@ export function RunDetailPage() {
         <TabsContent value="outside"><SupplierTab runId={runId} list="outside" /></TabsContent>
         <TabsContent value="queries"><QueryLogTab runId={runId} /></TabsContent>
         <TabsContent value="snapshots"><SnapshotsTab runId={runId} /></TabsContent>
-        <TabsContent value="exports"><ExportsTab runId={runId} latestSeq={progress.snapshot_seq} batch={run.data.excel_batch ?? undefined} /></TabsContent>
+        {admin && <TabsContent value="exports"><ExportsTab runId={runId} latestSeq={progress.snapshot_seq} batch={run.data.excel_batch ?? undefined} /></TabsContent>}
       </Tabs>
       <SupplierSheet runId={runId} />
     </div>

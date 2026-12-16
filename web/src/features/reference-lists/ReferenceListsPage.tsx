@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, LoadingRows } from "@/components/common/QuerySt
 import { StatusBadge } from "@/components/common/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
@@ -53,13 +54,13 @@ export function ReferenceListsPage() {
   return (
     <div className="space-y-6">
       <PageHeader title="Danh sách đối chiếu"
-        description="Danh sách nhà cung cấp Bên A đã biết. Lần chạy mới dùng danh sách đang bật; nhà cung cấp không có trong danh sách được đánh dấu “Mới”." />
+        description="Danh sách nhà cung cấp của bạn. Lần chạy mới dùng danh sách đang bật; nhà cung cấp không có trong danh sách được đánh dấu “Mới”." />
       {canEdit && <UploadForm />}
       {lists.isPending ? <LoadingRows rows={3} /> : lists.isError ? (
         <ErrorState message={lists.error.message} onRetry={() => void lists.refetch()} />
       ) : lists.data.length === 0 ? (
         <EmptyState title="Chưa có danh sách nào" description="Khi chưa có danh sách, cột “Mới” trong kết quả để trống (chưa đối chiếu)." />
-      ) : <ListsTable lists={lists.data} canEdit={canEdit} />}
+      ) : <ListsTable lists={lists.data} canEdit={user?.role === "admin"} />}
     </div>
   );
 }
@@ -149,7 +150,20 @@ function ListsTable({ lists, canEdit }: { lists: ReferenceList[]; canEdit: boole
         <TableBody>
           {lists.map((list) => (
             <TableRow key={list.id}>
-              <TableCell className="font-medium">{list.label}</TableCell>
+              <TableCell>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="link" className="px-0">{list.label}</Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle className="break-all">{list.label}</DialogTitle>
+                      <DialogDescription>{formatInt(list.item_count)} giá trị đối chiếu</DialogDescription>
+                    </DialogHeader>
+                    <ReferenceItems listId={list.id} />
+                  </DialogContent>
+                </Dialog>
+              </TableCell>
               <TableCell className="tabular text-right">{formatInt(list.item_count)}</TableCell>
               <TableCell className="tabular">{new Date(list.created_at).toLocaleDateString("vi-VN")}</TableCell>
               <TableCell>{list.is_active ? <StatusBadge tone="success">Đang dùng</StatusBadge> : <span className="text-muted-foreground">—</span>}</TableCell>
@@ -169,4 +183,33 @@ function ListsTable({ lists, canEdit }: { lists: ReferenceList[]; canEdit: boole
       {activate.isError && <p role="alert" className="p-3 text-sm text-destructive">{errorMessage(activate.error)}</p>}
     </div>
   );
+}
+
+const kinds = { name: "Tên công ty", shop: "Shop 1688", domain: "Website", phone: "Điện thoại", wechat: "WeChat", uscc: "USCC" };
+
+function ReferenceItems({ listId }: { listId: number }) {
+  const [cursors, setCursors] = useState<string[]>([]);
+  const cursor = cursors.at(-1);
+  const page = useQuery({
+    queryKey: [...listsKey, listId, cursor],
+    queryFn: async () => unwrap(await api.GET("/api/v1/reference-lists/{list_id}/items", {
+      params: { path: { list_id: listId }, query: { limit: 25, ...(cursor && { cursor }) } },
+    })),
+  });
+  if (page.isPending) return <LoadingRows rows={3} />;
+  if (page.isError) return <ErrorState message={page.error.message} onRetry={() => void page.refetch()} />;
+  const next = page.data.next_cursor;
+  return <>
+    <dl key={cursor} className="max-h-[50svh] divide-y overflow-y-auto">
+      {page.data.items.map(item => <div key={item.id} className="grid grid-cols-[6rem_1fr] gap-3 py-2 text-sm">
+        <dt className="text-muted-foreground">{kinds[item.kind]}</dt>
+        <dd className="break-all">{item.raw_value}</dd>
+      </div>)}
+    </dl>
+    {(cursor || next) && <nav aria-label="Trang đối chiếu" className="flex items-center justify-between text-sm">
+      <Button variant="outline" disabled={!cursor} onClick={() => setCursors(cursors.slice(0, -1))}>Trước</Button>
+      Trang {cursors.length + 1}
+      <Button variant="outline" disabled={!next} onClick={() => next && setCursors([...cursors, next])}>Sau</Button>
+    </nav>}
+  </>;
 }

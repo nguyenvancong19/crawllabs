@@ -52,19 +52,19 @@ export function referenceListHandlers(ctx: AppContext): Handlers {
       const user = currentUser(request);
       const created = await ctx.db.transaction().execute(async (tx) => {
         const result = await createReferenceList(tx, { label: upload.label, createdBy: user.id, items: input.items });
-        if (upload.activate) await activateReferenceList(tx, result.listId);
+        if (upload.activate) await activateReferenceList(tx, result.listId, user.id);
         return result;
       });
       reply.code(201);
       return { list_id: created.listId, item_count: created.itemCount, skipped_rows: input.skippedRows.map((r) => ({ row: r.row, reason: r.reason })) };
     },
 
-    list_reference_lists: async () => (await listReferenceLists(ctx.db)).map(listOut),
+    list_reference_lists: async (request) => (await listReferenceLists(ctx.db, currentUser(request).id)).map(listOut),
 
     list_reference_items: async (request) => {
       const { list_id: listId } = request.params as { list_id: number };
       const { cursor, limit } = request.query as { cursor?: string; limit: number };
-      const list = (await getReferenceList(ctx.db, listId)) ?? notFound(`danh sách #${listId}`);
+      const list = (await getReferenceList(ctx.db, listId, currentUser(request).id)) ?? notFound(`danh sách #${listId}`);
       const offset = decodeCursor(cursor) ?? 0;
       const page = await listReferenceItems(ctx.db, listId, offset, limit);
       const items: z.infer<typeof ReferenceItemOut>[] = page.items.map((i) => ({ id: i.id, kind: i.kind, raw_value: i.rawValue, norm_value: i.normValue }));
@@ -73,8 +73,8 @@ export function referenceListHandlers(ctx: AppContext): Handlers {
 
     activate_reference_list: async (request) => {
       const { list_id: listId } = request.params as { list_id: number };
-      if (!(await ctx.db.transaction().execute((tx) => activateReferenceList(tx, listId)))) notFound(`danh sách #${listId}`);
-      return listOut((await getReferenceList(ctx.db, listId))!);
+      if (!(await ctx.db.transaction().execute((tx) => activateReferenceList(tx, listId, currentUser(request).id)))) notFound(`danh sách #${listId}`);
+      return listOut((await getReferenceList(ctx.db, listId, currentUser(request).id))!);
     },
   };
 }

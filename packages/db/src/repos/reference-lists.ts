@@ -48,13 +48,15 @@ export async function createReferenceList(
   return { listId, itemCount };
 }
 
-export async function listReferenceLists(db: Executor): Promise<ReferenceListRecord[]> {
-  const rows = await db.selectFrom("reference_list").select(["id", "label", "item_count", "is_active", "created_at"]).orderBy("id", "desc").execute();
+export async function listReferenceLists(db: Executor, userId: number): Promise<ReferenceListRecord[]> {
+  const rows = await db.selectFrom("reference_list").select(["id", "label", "item_count", "is_active", "created_at"]).where("created_by", "=", String(userId)).orderBy("id", "desc").execute();
   return rows.map(toRecord);
 }
 
-export async function getReferenceList(db: Executor, listId: number): Promise<ReferenceListRecord | null> {
-  const row = await db.selectFrom("reference_list").select(["id", "label", "item_count", "is_active", "created_at"]).where("id", "=", String(listId)).executeTakeFirst();
+export async function getReferenceList(db: Executor, listId: number, userId?: number): Promise<ReferenceListRecord | null> {
+  let query = db.selectFrom("reference_list").select(["id", "label", "item_count", "is_active", "created_at"]).where("id", "=", String(listId));
+  if (userId !== undefined) query = query.where("created_by", "=", String(userId));
+  const row = await query.executeTakeFirst();
   return row ? toRecord(row) : null;
 }
 
@@ -78,9 +80,10 @@ export async function listReferenceItems(db: Executor, listId: number, offset: n
  * row at any moment; the transaction lock keeps two concurrent activations from interleaving.
  * Call inside a transaction.
  */
-export async function activateReferenceList(db: Executor, listId: number): Promise<boolean> {
-  await sql`SELECT pg_advisory_xact_lock(hashtext('reference_list.activate'))`.execute(db);
-  await db.updateTable("reference_list").set({ is_active: false }).where("is_active", "=", true).where("id", "<>", String(listId)).execute();
-  const result = await db.updateTable("reference_list").set({ is_active: true }).where("id", "=", String(listId)).executeTakeFirst();
+export async function activateReferenceList(db: Executor, listId: number, userId: number): Promise<boolean> {
+  await sql`SELECT pg_advisory_xact_lock(hashtext('reference_list.activate'), hashtext(${String(userId)}))`.execute(db);
+  if (!(await getReferenceList(db, listId, userId))) return false;
+  await db.updateTable("reference_list").where("created_by", "=", String(userId)).set({ is_active: false }).where("is_active", "=", true).where("id", "<>", String(listId)).execute();
+  const result = await db.updateTable("reference_list").where("created_by", "=", String(userId)).set({ is_active: true }).where("id", "=", String(listId)).executeTakeFirst();
   return Number(result.numUpdatedRows) > 0;
 }

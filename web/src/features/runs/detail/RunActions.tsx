@@ -8,14 +8,12 @@ import { isActiveRun } from "../progress";
 import { RecomputeDialog } from "./RecomputeDialog";
 import { useRunAction } from "./useRunDetail";
 
-/** Role-gated run actions. Viewers see none; archive is admin-only. */
 export function RunActions({ run }: { run: RunDetail }) {
-  const isOperator = useHasRole("operator");
   const isAdmin = useHasRole("admin");
   const cancel = useRunAction(run.id, "cancel");
   const retry = useRunAction(run.id, "retry-blocked");
   const archive = useRunAction(run.id, "archive");
-  if (!isOperator) return null;
+  if (!isAdmin) return null;
   const active = isActiveRun(run.status);
   const blocked = run.progress.queries.blocked;
 
@@ -29,7 +27,7 @@ export function RunActions({ run }: { run: RunDetail }) {
       <ConfirmButton trigger={<><RotateCcwIcon aria-hidden /> Thử lại truy vấn bị chặn{blocked ? ` (${blocked})` : ""}</>}
         title="Thử lại truy vấn bị chặn?" confirmLabel="Thử lại" disabled={blocked === 0 || retry.isPending}
         description="Các truy vấn bị chặn (CAPTCHA, giới hạn tần suất…) sẽ được xếp lại. Mỗi lần thử có thể tính phí." onConfirm={() => retry.mutate()} />
-      {isAdmin && !run.archived_at && !active && (
+      {!run.archived_at && !active && (
         <ConfirmButton trigger={<><ArchiveIcon aria-hidden /> Lưu trữ</>} title="Lưu trữ lần chạy?" confirmLabel="Lưu trữ"
           description="Lần chạy sẽ ẩn khỏi danh sách mặc định. Dữ liệu và bằng chứng vẫn được giữ." disabled={archive.isPending} onConfirm={() => archive.mutate()} />
       )}
