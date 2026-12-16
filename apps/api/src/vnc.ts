@@ -7,12 +7,12 @@
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 
-import { consumeVncToken, getProfile, getUser, peekVncToken, stillClaimedBy, type VncGrant } from "@sourcinghub/db";
+import { consumeVncToken, getProfile, peekVncToken, stillClaimedBy, type VncGrant } from "@sourcinghub/db";
 import { hostClient } from "@sourcinghub/infra";
 import type { FastifyInstance } from "fastify";
 import { WebSocket, WebSocketServer } from "ws";
 
-import { hasRole } from "./auth/authorize.ts";
+
 import { sha256Hex } from "./auth/tokens.ts";
 import type { AppContext } from "./context.ts";
 
@@ -85,8 +85,7 @@ async function authorise(ctx: AppContext, request: IncomingMessage): Promise<{ s
   if (!profile || profile.hostId !== match[1]) return { status: 404 };
   const tokenHash = sha256Hex(token);
   const grant = await peekVncToken(ctx.db, profileId, tokenHash);
-  const user = grant ? await getUser(ctx.db, grant.userId) : null;
-  if (!grant || !user?.isActive || !hasRole(user, "admin")) return { status: 401 };
+  if (!grant || !(await stillClaimedBy(ctx.db, grant.taskId, grant.userId))) return { status: 401 };
   return { profileId, hostId: profile.hostId, tokenHash, grant };
 }
 

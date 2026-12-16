@@ -10131,7 +10131,7 @@
         "tags": [
           "results"
         ],
-        "x-min-role": "viewer"
+        "x-min-role": "admin"
       }
     },
     "/api/v1/exports/{export_id}/download": {
@@ -10235,7 +10235,7 @@
         "tags": [
           "results"
         ],
-        "x-min-role": "viewer"
+        "x-min-role": "admin"
       }
     },
     "/api/v1/health": {
@@ -12821,7 +12821,7 @@
         "tags": [
           "work"
         ],
-        "x-min-role": "viewer"
+        "x-min-role": "operator"
       },
       "post": {
         "operationId": "upload_reference_list",
@@ -13024,7 +13024,7 @@
         "tags": [
           "work"
         ],
-        "x-min-role": "operator"
+        "x-min-role": "admin"
       }
     },
     "/api/v1/reference-lists/{list_id}/items": {
@@ -13148,7 +13148,7 @@
         "tags": [
           "work"
         ],
-        "x-min-role": "viewer"
+        "x-min-role": "operator"
       }
     },
     "/api/v1/registry-entries": {
@@ -14409,7 +14409,7 @@
         "tags": [
           "runs"
         ],
-        "x-min-role": "operator"
+        "x-min-role": "admin"
       }
     },
     "/api/v1/runs/{run_id}/events": {
@@ -14644,7 +14644,7 @@
         "tags": [
           "results"
         ],
-        "x-min-role": "viewer"
+        "x-min-role": "admin"
       },
       "post": {
         "operationId": "create_export",
@@ -14755,7 +14755,7 @@
         "tags": [
           "results"
         ],
-        "x-min-role": "operator"
+        "x-min-role": "admin"
       }
     },
     "/api/v1/runs/{run_id}/quality-gate": {
@@ -15130,7 +15130,7 @@
         "tags": [
           "runs"
         ],
-        "x-min-role": "operator"
+        "x-min-role": "admin"
       }
     },
     "/api/v1/runs/{run_id}/retry-blocked": {
@@ -15233,7 +15233,7 @@
         "tags": [
           "runs"
         ],
-        "x-min-role": "operator"
+        "x-min-role": "admin"
       }
     },
     "/api/v1/runs/{run_id}/snapshots": {

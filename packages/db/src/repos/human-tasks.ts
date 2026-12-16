@@ -236,7 +236,10 @@ export async function stillClaimedBy(db: Executor, taskId: number, userId: numbe
     .where("t.status", "=", "claimed")
     .where("t.claimed_by", "=", String(userId))
     .where("u.is_active", "=", true)
-    .where("u.role", "=", "admin")
+    .where((eb) => eb.or([
+      eb("u.role", "=", "admin"),
+      eb.and([eb("u.role", "=", "operator"), eb("t.run_id", "in", db.selectFrom("run").select("id").where("created_by", "=", String(userId)))]),
+    ]))
     .where((eb) => eb.or([eb("t.expires_at", "is", null), eb("t.expires_at", ">", sql<Date>`now()`)]))
     .executeTakeFirst();
   return row !== undefined;

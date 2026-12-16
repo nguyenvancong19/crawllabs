@@ -56,7 +56,7 @@ export async function createRun(db: Executor, input: CreateRunInput): Promise<nu
       criteria: JSON.stringify(input.criteria ?? {}),
       config_versions: JSON.stringify(versions),
       created_by: input.createdBy ?? null,
-      reference_list_id: sql<string | null>`(SELECT id FROM reference_list WHERE is_active)`,
+      reference_list_id: sql<string | null>`(SELECT id FROM reference_list WHERE is_active AND created_by = ${input.createdBy ?? null})`,
     })
     .returning("id")
     .executeTakeFirstOrThrow();

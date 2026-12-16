@@ -92,6 +92,7 @@ export function humanTaskHandlers(ctx: AppContext): Handlers {
       const q = request.query as { status?: string; kind?: string; run_id?: number; browser_profile_id?: number };
       return items(ctx, {
         createdBy: currentUser(request).id,
+        includeGlobal: currentUser(request).role === "admin",
         ...(q.status && { status: q.status }),
         ...(q.kind && { kind: q.kind }),
         ...(q.run_id !== undefined && { runId: q.run_id }),

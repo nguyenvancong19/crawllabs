@@ -82,11 +82,10 @@ export async function loadRegistryEntries(db: Executor): Promise<Map<string, Reg
   );
 }
 
-/** Items of the run's reference list, or of the active list when the run did not pin one. */
+/** Never fall back to a different account’s active list. */
 export async function loadReferenceItems(db: Executor, listId: number | null): Promise<ReferenceItem[]> {
-  let query = db.selectFrom("reference_list_item as i").innerJoin("reference_list as l", "l.id", "i.list_id").select(["i.kind", "i.norm_value"]);
-  query = listId === null ? query.where("l.is_active", "=", true) : query.where("l.id", "=", String(listId));
-  const rows = await query.execute();
+  if (listId === null) return [];
+  const rows = await db.selectFrom("reference_list_item").select(["kind", "norm_value"]).where("list_id", "=", String(listId)).execute();
   return rows.map((row) => ({ kind: row.kind as ReferenceItem["kind"], normValue: row.norm_value }));
 }
 

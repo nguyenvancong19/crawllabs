@@ -1,5 +1,5 @@
 import { EventHub } from "../src/events/hub.ts";
-import { createUser } from "@sourcinghub/db";
+import { readDefaultConfigs, seedConfigVersions, createReferenceList, activateReferenceList, createUser } from "@sourcinghub/db";
 import { createTestDatabase, insertRun, pgAvailable } from "@sourcinghub/db/testing";
 import { buildApp } from "../src/app.ts";
 import { authParts, type AppContext } from "../src/context.ts";
@@ -26,6 +26,7 @@ test.skipIf(!pgAvailable)("login, tenant isolation, admin access and revocation"
   const store = await createTestDatabase();
   try {
     const { db } = store;
+    await seedConfigVersions(db, readDefaultConfigs("../../config/defaults"));
     const settings = { JWT_SECRET: randomUUID(), ACCESS_TOKEN_TTL_S: 300, REFRESH_TOKEN_TTL_DAYS: 1, PUBLIC_BASE_URL: "http://localhost" } as AppContext["settings"];
     const app = await buildApp({ context: { db, settings, events: new EventHub(store.pool, db), ...authParts(settings) } as AppContext });
     try {
@@ -48,6 +49,21 @@ test.skipIf(!pgAvailable)("login, tenant isolation, admin access and revocation"
       const get = (path: string, actor = member) => app.inject({ method: "GET", url: "/api/v1/" + path, headers: actor.headers });
       expect((await get("users")).statusCode).toBe(403);
       expect((await get("runs/" + run)).statusCode).toBe(404);
+      expect((await get("human-tasks")).statusCode).toBe(200);
+      expect((await get("runs/" + run + "/exports")).statusCode).toBe(403);
+      for (const action of ["cancel", "recompute", "retry-blocked"]) {
+        expect((await app.inject({ method: "POST", url: "/api/v1/runs/" + run + "/" + action, headers: member.headers })).statusCode).toBe(403);
+      }
+      const lists = [];
+      for (const account of [owner, member]) {
+        const list = await createReferenceList(db, { createdBy: account.id, label: "private", items: [] });
+        lists.push(list.listId);
+        await db.transaction().execute(tx => activateReferenceList(tx, list.listId, account.id));
+      }
+      expect((await get("reference-lists")).json()).toEqual([expect.objectContaining({ id: lists[1], is_active: true })]);
+      expect((await get("reference-lists/" + lists[0] + "/items")).statusCode).toBe(404);
+      expect((await get("reference-lists/" + lists[1] + "/items")).statusCode).toBe(200);
+      expect((await db.selectFrom("reference_list").select("id").where("is_active", "=", true).execute())).toHaveLength(2);
       const users = await get("users", admin);
       expect(users.statusCode).toBe(200);
       expect(users.json()).toContainEqual(expect.objectContaining({ id: owner.id, email_verified: true, run_counts: { queued: 1 } }));
