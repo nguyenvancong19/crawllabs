@@ -2853,10 +2853,14 @@ export interface components {
             created_at: string;
             /** Format: email */
             email: string;
+            email_verified?: boolean;
             id: number;
             is_active: boolean;
             /** @enum {string} */
             role: "admin" | "operator" | "viewer";
+            run_counts?: {
+                [key: string]: number;
+            };
         };
         UserPatch: {
             is_active?: boolean | null;

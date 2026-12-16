@@ -44,7 +44,7 @@ function pipe(ctx: AppContext, client: WebSocket, upstream: WebSocket, profileId
   const recheck = setInterval(() => {
     stillClaimedBy(ctx.db, grant.taskId, grant.userId).then(
       (ok) => ok || client.close(1000, "task no longer yours"),
-      () => undefined,
+      () => client.close(1011, "access check failed"),
     );
   }, RECHECK_MS);
   screens.add(client);
@@ -86,7 +86,7 @@ async function authorise(ctx: AppContext, request: IncomingMessage): Promise<{ s
   const tokenHash = sha256Hex(token);
   const grant = await peekVncToken(ctx.db, profileId, tokenHash);
   const user = grant ? await getUser(ctx.db, grant.userId) : null;
-  if (!grant || !user?.isActive || !hasRole(user, "operator")) return { status: 401 };
+  if (!grant || !user?.isActive || !hasRole(user, "admin")) return { status: 401 };
   return { profileId, hostId: profile.hostId, tokenHash, grant };
 }
 

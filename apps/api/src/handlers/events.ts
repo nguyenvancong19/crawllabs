@@ -3,7 +3,7 @@
  * Resume with `Last-Event-ID` or `?last_event_id=`; without either the stream starts at "now".
  * Live events are buffered while the backlog is replayed, so nothing falls between the two.
  */
-import { eventsAfter, getRunView, latestEventId } from "@sourcinghub/db";
+import { getUser, eventsAfter, getRunView, latestEventId } from "@sourcinghub/db";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { currentUser } from "../auth/authorize.ts";
@@ -94,7 +94,12 @@ async function stream(ctx: AppContext, request: FastifyRequest, reply: FastifyRe
   write(`retry: ${RETRY_MS}\n\n`);
   // A named event, not an SSE comment: EventSource never surfaces comments, so clients could not
   // tell an idle stream from a dead one.
-  timers.heartbeat = setInterval(() => write("event: ping\ndata: {}\n\n"), HEARTBEAT_MS);
+  timers.heartbeat = setInterval(() => {
+    void getUser(ctx.db, user.id).then(account => {
+      if (!account?.isActive || account.role !== user.role) raw.destroy();
+      else write("event: ping\ndata: {}\n\n");
+    }).catch(() => raw.destroy());
+  }, HEARTBEAT_MS);
 
   try {
     let cursor = resume;

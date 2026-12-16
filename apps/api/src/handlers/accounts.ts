@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 /** Login/refresh/logout, users and API keys (SAD 08 §8.2). */
 import { emailVerified } from "../auth/email-verification.ts";
 import { randomUUID } from "node:crypto";
@@ -135,12 +136,26 @@ export function accountHandlers(ctx: AppContext): Handlers {
 
     get_me: async (request) => userOut(currentUser(request)),
 
-    list_users: async () => (await listUsers(ctx.db)).map(userOut),
+    list_users: async () => {
+      const users = await listUsers(ctx.db);
+      const stats = await sql<{ id: string; verified: boolean; counts: Record<string, number> | null }>`SELECT u.id, u.email_verified_at IS NOT NULL AS verified,
+          jsonb_object_agg(r.status, r.n) FILTER (WHERE r.status IS NOT NULL) AS counts
+         FROM app_user u LEFT JOIN (
+           SELECT created_by, status, count(*) AS n FROM run GROUP BY created_by, status
+         ) r ON r.created_by = u.id GROUP BY u.id`.execute(ctx.db);
+      const byId = new Map(stats.rows.map(row => [Number(row.id), row]));
+      return users.map(user => {
+        const row = byId.get(user.id);
+        return { ...userOut(user), email_verified: row?.verified, run_counts: row?.counts ?? {} };
+      });
+    },
 
     create_user: async (request) => {
       const body = request.body as z.infer<typeof UserCreate>;
       try {
-        return userOut(await createUser(ctx.db, { email: body.email, passwordHash: await hashPassword(body.password), role: body.role }));
+        const created = await createUser(ctx.db, { email: body.email, passwordHash: await hashPassword(body.password), role: body.role });
+        request.log.info({ actor: currentUser(request).id, target: created.id, role: created.role }, "create_user");
+        return userOut(created);
       } catch (error) {
         if ((error as { code?: string }).code === "23505") throw new ApiError(409, "Email đã tồn tại.", "EMAIL_TAKEN");
         throw error;
@@ -154,7 +169,7 @@ export function accountHandlers(ctx: AppContext): Handlers {
       const updated = await ctx.db.transaction().execute(async (tx) => {
         const target = await getUser(tx, id);
         if (!target) throw new ApiError(404, "Không tìm thấy người dùng.");
-        const demotes = target.role === "admin" && ((body.role && body.role !== "admin") || body.is_active === false);
+        const demotes = target.isActive && target.role === "admin" && ((body.role && body.role !== "admin") || body.is_active === false);
         if (demotes && (await countAdmins(tx)) <= 1) throw new ApiError(409, "Phải còn ít nhất một admin đang hoạt động.", "LAST_ADMIN");
         const user = await updateUser(tx, id, {
           ...(body.role && { role: body.role }),
@@ -165,6 +180,7 @@ export function accountHandlers(ctx: AppContext): Handlers {
         if (body.password || body.is_active === false || body.role) await revokeUserTokens(tx, id);
         return user!;
       });
+      request.log.info({ actor: currentUser(request).id, target: id, role: updated.role, active: updated.isActive, passwordChanged: !!passwordHash }, "update_user");
       return userOut(updated);
     },
 

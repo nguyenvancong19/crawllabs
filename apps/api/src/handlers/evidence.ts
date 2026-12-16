@@ -64,6 +64,9 @@ function verifyUiToken(secret: string, evidenceId: number, kind: Kind, view: str
 async function checkAccess(ctx: AppContext, request: FastifyRequest, evidence: EvidenceMetaView, kind: Kind, view: string, token: string | undefined): Promise<void> {
   if (request.principal) return;
   if (!token) throw new ApiError(401, "Cần đăng nhập.", "UNAUTHENTICATED");
+  const owner = await ctx.db.selectFrom("run").innerJoin("app_user", "app_user.id", "run.created_by")
+    .select("app_user.is_active").where("run.id", "=", String(evidence.runId)).executeTakeFirst();
+  if (!owner?.is_active) throw new ApiError(403, "Liên kết không còn hiệu lực.", "INVALID_LINK");
   if (token.startsWith("ui.")) {
     if (verifyUiToken(ctx.settings.JWT_SECRET, evidence.id, kind, view, token)) return;
   } else if (ctx.settings.EVIDENCE_LINK_SECRET && (kind === "shot" || kind === "html")) {

@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   acquireProfileLease,
   claimTask,
+  stillClaimedBy,
+  updateUser,
   consumeVncToken,
   createProfile,
   createUser,
@@ -115,7 +117,7 @@ describe.skipIf(!pgAvailable)("profile lease (plan v2 §5.5)", () => {
 describe.skipIf(!pgAvailable)("human tasks for profiles", () => {
   it("keeps one open task per profile, lets one person claim it and spends VNC tokens once", async () => {
     const profileId = await readyProfile("acc-6");
-    const alice = await createUser(t.db, { email: "alice@example.com", passwordHash: "x", role: "operator" });
+    const alice = await createUser(t.db, { email: "alice@example.com", passwordHash: "x", role: "admin" });
     const bob = await createUser(t.db, { email: "bob@example.com", passwordHash: "x", role: "operator" });
     const expiresAt = new Date(Date.now() + 3_600_000);
     const first = await openProfileTask(t.db, { profileId, kind: "login_1688", reason: "first login", expiresAt, queryLogIds: [] });
@@ -128,6 +130,9 @@ describe.skipIf(!pgAvailable)("human tasks for profiles", () => {
     expect(await claimTask(t.db, { taskId: first.id, userId: bob.id, tokenHash: sha("b1"), tokenExpiresAt: tokenExp })).toEqual({ kind: "taken", byEmail: "alice@example.com" });
     expect(await consumeVncToken(t.db, profileId, sha("a1"))).toBe(alice.id);
     expect(await consumeVncToken(t.db, profileId, sha("a1"))).toBeNull();
+    expect(await stillClaimedBy(t.db, first.id, alice.id)).toBe(true);
+    await updateUser(t.db, alice.id, { role: "operator" });
+    expect(await stillClaimedBy(t.db, first.id, alice.id)).toBe(false);
     // Re-claiming one's own task rotates the token.
     await claimTask(t.db, { taskId: first.id, userId: alice.id, tokenHash: sha("a2"), tokenExpiresAt: tokenExp });
     expect(await consumeVncToken(t.db, profileId, sha("a2"))).toBe(alice.id);
