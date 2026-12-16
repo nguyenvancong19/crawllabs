@@ -14,7 +14,7 @@ import { loadMigrations, migrate } from "../src/migrate.ts";
 import { createPool } from "../src/pool.ts";
 
 const ADMIN_URL = process.env.TEST_DATABASE_URL ?? "postgresql://sourcinghub:sourcinghub@localhost:56432/sourcinghub";
-const EXPECTED_TABLES = 43; // 0004 adds profile_session_check, 0008 nexscope_request, 0011 serp_cache
+const EXPECTED_TABLES = 44; // 0016 adds email_verification
 
 async function reachable(): Promise<boolean> {
   const client = new pg.Client({ connectionString: ADMIN_URL, connectionTimeoutMillis: 2_000 });
@@ -51,7 +51,7 @@ describe.skipIf(!available)("migrations (PostgreSQL)", () => {
   });
 
   it("creates the full schema and is idempotent", async () => {
-    expect(await migrate(client)).toEqual(["0001_initial", "0002_rule_claims", "0003_extract_attempts", "0004_profile_session_checks", "0005_active_hours_json_null", "0006_supplier_region_status", "0007_run_owner_index", "0008_brand_owner_type", "0008_nexscope_requests", "0009_proxy_label", "0010_lead_scoring", "0011_serp_cache", "0012_risk_flag_check_level", "0013_query_origin_pack", "0014_apify_receipts", "0015_apify_costs"]);
+    expect(await migrate(client)).toEqual(["0001_initial", "0002_rule_claims", "0003_extract_attempts", "0004_profile_session_checks", "0005_active_hours_json_null", "0006_supplier_region_status", "0007_run_owner_index", "0008_brand_owner_type", "0008_nexscope_requests", "0009_proxy_label", "0010_lead_scoring", "0011_serp_cache", "0012_risk_flag_check_level", "0013_query_origin_pack", "0014_apify_receipts", "0015_apify_costs", "0016_saas_accounts"]);
     expect(await migrate(client)).toEqual([]);
 
     const { rows } = await client.query<{ count: string }>(

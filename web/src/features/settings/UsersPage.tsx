@@ -26,14 +26,14 @@ import { createUserSchema, resetPasswordSchema, type CreateUserValues, type Rese
 import { useCreateUser, usePatchUser, useUsers } from "./useSettings";
 
 const ROLES: Array<{ value: Role; label: string }> = [
-  { value: "admin", label: "Quản trị" }, { value: "operator", label: "Vận hành" }, { value: "viewer", label: "Xem" },
+  { value: "admin", label: "Quản trị" }, { value: "operator", label: "Người dùng" }, { value: "viewer", label: "Xem" },
 ];
 
 export function UsersPage() {
   const users = useUsers();
   return (
     <div className="space-y-6">
-      <PageHeader title="Người dùng" description="Quản trị: mọi quyền. Vận hành: tạo/hủy lần chạy, xuất file, sửa cấu hình chấm điểm. Xem: chỉ đọc." actions={<CreateUserDialog />} />
+      <PageHeader title="Người dùng" description="Quản lý quyền truy cập và trạng thái tài khoản." actions={<CreateUserDialog />} />
       {users.isPending ? <LoadingRows /> : users.isError ? (
         <ErrorState message={users.error.message} onRetry={() => void users.refetch()} />
       ) : <UsersTable users={users.data} />}
@@ -43,23 +43,35 @@ export function UsersPage() {
 
 function UsersTable({ users }: { users: UserOut[] }) {
   const { user: me } = useAuth();
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const matches = users.filter(u => u.email.toLowerCase().includes(search.trim().toLowerCase()));
+  const size = 15;
   const patch = usePatchUser();
   const update = (u: UserOut, change: { role?: Role; is_active?: boolean }, message: string) =>
     patch.mutate({ id: u.id, patch: change }, { onSuccess: () => toast.success(message), onError: (error) => toast.error(errorMessage(error)) });
 
   return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Input type="search" className="max-w-sm" aria-label="Tìm theo email" placeholder="Tìm theo email"
+          value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+        <span role="status" className="text-sm text-muted-foreground">{matches.length} tài khoản</span>
+      </div>
     <div className="overflow-x-auto rounded-xl border bg-card">
       <Table>
         <caption className="sr-only">Danh sách người dùng</caption>
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Email</TableHead><TableHead scope="col">Vai trò</TableHead>
+            <TableHead scope="col">Xác minh email</TableHead><TableHead scope="col">Nhiệm vụ</TableHead>
             <TableHead scope="col">Hoạt động</TableHead><TableHead scope="col">Tạo ngày</TableHead>
             <TableHead scope="col"><span className="sr-only">Thao tác</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {users.map((u) => {
+          {!matches.length && <TableRow><TableCell colSpan={7} className="py-8 text-center">Không tìm thấy tài khoản.</TableCell></TableRow>}
+          {matches.slice(page * size, (page + 1) * size).map((u) => {
             const self = u.id === me?.id;
             return (
               <TableRow key={u.id}>
@@ -70,6 +82,8 @@ function UsersTable({ users }: { users: UserOut[] }) {
                     <SelectContent>{ROLES.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}</SelectContent>
                   </Select>
                 </TableCell>
+                <TableCell>{u.email_verified == null ? "—" : u.email_verified ? "Đã xác minh" : "Chờ xác minh"}</TableCell>
+                <TableCell>{u.run_counts ? Object.values(u.run_counts).reduce((a, b) => a + b, 0) : "—"}</TableCell>
                 <TableCell>
                   <Switch checked={u.is_active} disabled={self || patch.isPending} aria-label={`Kích hoạt tài khoản ${u.email}`}
                     onCheckedChange={(on) => update(u, { is_active: on }, on ? `Đã mở khóa ${u.email}` : `Đã khóa ${u.email}`)} />
@@ -82,6 +96,12 @@ function UsersTable({ users }: { users: UserOut[] }) {
         </TableBody>
       </Table>
     </div>
+    {matches.length > size && <nav aria-label="Phân trang" className="flex items-center justify-end gap-3 text-sm">
+      <Button variant="outline" disabled={!page} onClick={() => setPage(page - 1)}>Trước</Button>
+      Trang {page + 1} / {Math.ceil(matches.length / size)}
+      <Button variant="outline" disabled={(page + 1) * size >= matches.length} onClick={() => setPage(page + 1)}>Sau</Button>
+    </nav>}
+    </section>
   );
 }
 

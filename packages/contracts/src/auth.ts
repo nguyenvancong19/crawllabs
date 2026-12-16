@@ -9,7 +9,7 @@ export const LoginRequest = input("LoginRequest", {
 
 export const UserOut = model(
   "UserOut",
-  z.object({ id: z.int(), email: z.email(), role: Role, is_active: z.boolean(), created_at: datetime() }),
+  z.object({ id: z.int(), email: z.email(), role: Role, is_active: z.boolean(), email_verified: z.boolean().optional(), run_counts: z.record(z.string(), z.int()).optional(), created_at: datetime() }),
 );
 
 export const TokenResponse = model(

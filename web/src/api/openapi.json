@@ -6763,6 +6763,9 @@
             "format": "email",
             "type": "string"
           },
+          "email_verified": {
+            "type": "boolean"
+          },
           "id": {
             "type": "integer"
           },
@@ -6776,6 +6779,15 @@
               "viewer"
             ],
             "type": "string"
+          },
+          "run_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
           }
         },
         "required": [

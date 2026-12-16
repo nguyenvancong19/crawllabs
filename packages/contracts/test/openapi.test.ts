@@ -7,7 +7,7 @@ const op = (path: string, method: string) => doc.paths[`/api/v1${path}`]![method
 
 describe("components", () => {
   it("renders request bodies in input mode and responses in output mode", () => {
-    expect(schemas.RunCreate!.required).toEqual(["brand_keys", "city_key", "supplier_types"]);
+    expect(schemas.RunCreate!.required).toEqual(["city_key", "supplier_types"]);
     expect(schemas.RunCreate!.additionalProperties).toBe(false);
     expect(schemas.QueryCounts!.required).toEqual(["total", "ok", "error", "blocked", "waiting", "pending"]);
   });

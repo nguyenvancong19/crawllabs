@@ -10,7 +10,8 @@ describe("Proxy settings", () => {
     renderApp("/settings/proxies", { role: "admin" });
 
     expect(await screen.findByRole("heading", { name: "Proxy" })).toBeInTheDocument();
-    await user.type(screen.getByLabelText("Mỗi dòng một proxy"), "http://user:matkhau@gz.proxy.cn:8080{enter}dead.proxy:3128{enter}không phải proxy");
+    await user.click(screen.getByLabelText("Mỗi dòng một proxy"));
+    await user.paste("http://user:matkhau@gz.proxy.cn:8080\ndead.proxy:3128\nkhông phải proxy");
     await user.click(screen.getByRole("button", { name: "Thêm" }));
     expect(await screen.findByText(/Đã thêm 2 proxy/)).toBeInTheDocument();
     expect(screen.getByText(/Dòng 3:/)).toBeInTheDocument();

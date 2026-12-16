@@ -41,8 +41,8 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
     } finally { setBusy(false); }
   }
   const title = {login:"Đăng nhập",register:"Tạo tài khoản",resend:"Gửi lại email xác minh",verify:"Xác minh email"}[mode];
-  return <main className="grid min-h-svh place-items-center bg-sidebar px-4">
-    <section className="w-full max-w-md rounded-xl bg-card p-8 shadow-xl">
+  return <main className="grid min-h-svh place-items-center bg-muted px-4 py-8">
+    <section className="w-full max-w-md rounded-xl border bg-card p-5 shadow-sm sm:p-8">
       <p className="text-sm font-semibold text-primary">SourcingHub</p>
       <h1 className="mt-2 text-2xl font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">Tìm nguồn hàng và đối tác sản xuất theo nhu cầu của bạn.</p>
@@ -58,9 +58,9 @@ export function LoginPage({ onSuccess }: { onSuccess: () => void }) {
         {message && <p role="status" className="text-sm">{message}</p>}
         <Button className="w-full" disabled={busy} type="submit">{busy ? "Đang xử lý…" : title}</Button>
       </form>
-      <nav className="mt-5 flex flex-wrap gap-4 text-sm">
+      <nav className="mt-6 flex flex-wrap justify-between gap-3 border-t pt-4 text-sm">
         {(["login","register","resend"] as const).filter(v=>v!==mode).map(value=>
-          <button key={value} type="button" className="text-primary underline" disabled={busy} onClick={()=>{setMode(value);setError("");setMessage("");}}>
+          <button key={value} type="button" className="font-medium text-primary hover:underline" disabled={busy} onClick={()=>{setMode(value);setError("");setMessage("");}}>
             {{login:"Đăng nhập",register:"Đăng ký",resend:"Gửi lại xác minh"}[value]}
           </button>)}
       </nav>
