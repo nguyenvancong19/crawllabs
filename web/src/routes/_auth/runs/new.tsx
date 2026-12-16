@@ -7,7 +7,7 @@ import { CreateRunPage } from "@/features/runs/create/CreateRunPage";
 export const Route = createFileRoute("/_auth/runs/new")({
 
   component: () => (
-    <RequireRole role="operator" fallback={<EmptyState title="Bạn không có quyền tạo lần chạy" description="Cần vai trò Vận hành hoặc Quản trị." />}>
+    <RequireRole role="operator" fallback={<EmptyState title="Bạn không có quyền tạo lần chạy" description="Cần vai trò Người dùng." />}>
       <CreateRunPage />
     </RequireRole>
   ),

@@ -1,4 +1,10 @@
-**Cập nhật phân quyền** Xem [ma trận mới](audit-rbac.md). Chạy pnpm db:migrate trước khi khởi động phiên bản mới. Migration 0017 thay ràng buộc một danh sách đang dùng toàn hệ thống bằng một danh sách cho mỗi tài khoản. Danh sách đã gắn với lần chạy cũ vẫn được giữ. User có thể chọn dùng danh sách ngay khi nhập. Chỉ Admin đổi danh sách đang dùng sau khi nhập, trong phạm vi tài khoản của mình. Phiên VNC của User yêu cầu việc đã nhận thuộc lần chạy cá nhân. Hồ sơ trình duyệt vẫn là tài nguyên dùng chung của hệ thống.
+## Quyền hiện hành
+
+[Admin](admin-management.png) đăng nhập vào Cấu hình và chỉ có bảy mục quản lý. Xem [ma trận API](audit-rbac.md). Admin không được tạo lần chạy đơn, hàng loạt hoặc qua lịch. User vẫn tạo được lần chạy cá nhân. Kiểm tra lại bằng cách đăng nhập riêng từng vai trò rồi mở /runs/new. Admin quay về /configs, User thấy biểu mẫu.
+
+## Lịch sử triển khai
+
+**Cập nhật phân quyền** Xem [ma trận mới](audit-rbac.md). Chạy pnpm db:migrate trước khi khởi động phiên bản mới. Migration 0017 thay ràng buộc một danh sách đang dùng toàn hệ thống bằng một danh sách cho mỗi tài khoản. Danh sách đã gắn với lần chạy cũ vẫn được giữ. User có thể chọn dùng danh sách ngay khi nhập. Không cấp quyền đổi danh sách sau khi nhập. Phiên VNC của User yêu cầu việc đã nhận thuộc lần chạy cá nhân. Hồ sơ trình duyệt vẫn là tài nguyên dùng chung của hệ thống.
 
 # Bàn giao UI và quyền truy cập
 
@@ -21,7 +27,7 @@ Nhánh codex/ui-redesign-rbac. [Kiến trúc, kế hoạch, quyền và API](aud
 
 ## Bằng chứng trình duyệt
 
-[Đăng nhập trước](login-before.png) · [Sau](login-after.png) · [User](operator-dashboard.png) · [Admin](admin-dashboard.png)
+[Đăng nhập trước](login-before.png) · [Sau](login-after.png) · [User](operator-dashboard.png) · [Admin trước khi tách quyền](admin-dashboard.png)
 
 Playwright MCP dùng bản build với API local, DB tạm và tài khoản example.org. Đã kiểm tra đăng nhập hai vai trò, sidebar, dashboard trống, mở form tìm nguồn, từ chối URL quản trị, tìm theo email, khóa và mở lại. Đã kiểm tra form đăng ký và bảng tài khoản ở chiều rộng 375 px. Phiên mới chưa có cookie trả 401 cho refresh. Không dùng tài khoản sản xuất.
 

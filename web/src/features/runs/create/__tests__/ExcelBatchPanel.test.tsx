@@ -2,7 +2,8 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { renderApp } from "@/test/render";
+import { ExcelBatchPanel } from "../ExcelBatchPanel";
+import { renderComponent } from "@/test/render";
 import { server } from "@/test/server";
 
 const row = { row_number: 2, brand: "Lancome", product: "son môi", city: "4401", supplier_types: "wholesaler", sources: "baidu;bing_cn" };
@@ -17,7 +18,7 @@ describe("Excel batch upload", () => {
         return HttpResponse.json({ batch_id: "1ce9f0df-7096-49bc-951e-9600e9dd9974", name: "input.xlsx", run_ids: [201] });
       }),
     );
-    const user = userEvent.setup(); renderApp("/runs/new", {role:"admin"});
+    const user = userEvent.setup(); renderComponent(ExcelBatchPanel);
     await user.upload(await screen.findByLabelText("Chọn file Excel"), new File(["xlsx"], "input.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     expect(await screen.findByText("Hợp lệ")).toBeInTheDocument();
     expect(submitted).toBeUndefined();
@@ -46,7 +47,7 @@ describe("Excel batch upload", () => {
         return HttpResponse.json({ batch_id: "1ce9f0df-7096-49bc-951e-9600e9dd9974", name: "1688.xlsx", run_ids: [202] });
       }),
     );
-    const user = userEvent.setup(); renderApp("/runs/new", {role:"admin"});
+    const user = userEvent.setup(); renderComponent(ExcelBatchPanel);
     await user.upload(await screen.findByLabelText("Chọn file Excel"), new File(["xlsx"], "1688.xlsx"));
     expect(await screen.findByText("Hợp lệ")).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent("CAPTCHA");
@@ -60,7 +61,7 @@ describe("Excel batch upload", () => {
   });
   it("shows row errors and prevents creating a paid run", async () => {
     server.use(http.post("/api/v1/runs/excel-preview", () => HttpResponse.json({ rows: [{ row, errors: ["Khu vực không hợp lệ"], run: null }], errors: [] })));
-    const user = userEvent.setup(); renderApp("/runs/new", {role:"admin"});
+    const user = userEvent.setup(); renderComponent(ExcelBatchPanel);
     await user.upload(await screen.findByLabelText("Chọn file Excel"), new File(["xlsx"], "bad.xlsx", { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     expect(await screen.findByText("Khu vực không hợp lệ")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tạo đợt và bắt đầu chạy" })).toBeDisabled();

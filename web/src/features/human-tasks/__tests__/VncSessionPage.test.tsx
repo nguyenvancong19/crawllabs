@@ -53,7 +53,8 @@ describe("Remote-browser session", () => {
 
   it("shows captcha instructions and releases the task back to the queue", async () => {
     const user = userEvent.setup();
-    const { router } = renderApp("/human-tasks/8/session", { role: "admin" });
+    db.humanTasks = db.humanTasks.map(task => task.id === 8 ? { ...task, claimed_by: "operator@example.com", claimed_by_user_id: 2 } : task);
+    const { router } = renderApp("/human-tasks/8/session", { role: "operator" });
     expect(await screen.findByText(/tự hoàn thành bước xác minh/)).toBeInTheDocument();
     await connected();
 

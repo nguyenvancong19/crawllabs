@@ -46,3 +46,6 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
 ];
+
+export const adminPaths = new Set(NAV_GROUPS.flatMap(group =>
+  group.items.filter(item => item.minRole === "admin").map(item => item.to)));

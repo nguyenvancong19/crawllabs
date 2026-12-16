@@ -38,7 +38,7 @@ describe("ReferenceListsPage", () => {
 
   it("refuses files that are not CSV or XLSX before uploading", async () => {
     const user = userEvent.setup({ applyAccept: false });
-    renderApp("/reference-lists", {role:"admin"});
+    renderApp("/reference-lists", {role:"operator"});
     await user.upload(await screen.findByLabelText("File CSV / XLSX"), new File(["x"], "list.txt", { type: "text/plain" }));
     await user.click(screen.getByRole("button", { name: "Tải lên" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Chọn file .csv hoặc .xlsx.");

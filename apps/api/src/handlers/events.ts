@@ -72,7 +72,7 @@ async function stream(ctx: AppContext, request: FastifyRequest, reply: FastifyRe
   let replaying = true;
   const pending: HubEvent[] = [];
   const send = (event: HubEvent) => {
-    if (user.role !== "admin" && event.runId === null) return;
+    if ((user.role === "admin") !== (event.runId === null)) return;
     if (event.id <= floor || sent.has(event.id) || !wanted(scope, event) || (event.runId !== null && event.ownerId !== user.id)) return;
     sent.add(event.id);
     if (sent.size > MAX_REMEMBERED_IDS) sent.delete(sent.values().next().value!);

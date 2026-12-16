@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
+import { createRootRoute, createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 
 import type { Role, UserOut } from "@/api/types";
@@ -19,12 +19,21 @@ function userWithRole(role: Role): UserOut {
  * MSW handlers can enforce roles just like the API.
  */
 export function renderApp(path: string, { role = "operator" as Role } = {}) {
+  return renderTree(path, role);
+}
+
+/** Exercise standalone components that are no longer mounted on any application route. */
+export function renderComponent(component: () => React.JSX.Element | null) {
+  return renderTree("/", "admin", component);
+}
+
+function renderTree(path: string, role: Role, component?: () => React.JSX.Element | null) {
   const user = userWithRole(role);
   tokenStore.setFromResponse(tokenFor(user));
   const auth: AuthState = { status: "authenticated", user, login: async () => undefined, logout: async () => undefined };
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const router = createRouter({
-    routeTree,
+    routeTree: component ? createRootRoute({ component }) : routeTree,
     context: { auth, queryClient },
     history: createMemoryHistory({ initialEntries: [path] }),
   });

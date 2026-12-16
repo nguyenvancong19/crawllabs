@@ -2,7 +2,9 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
-import { renderApp } from "@/test/render";
+import { useRun } from "../detail/useRunDetail";
+import { RunHeader } from "../detail/RunHeader";
+import { renderApp, renderComponent } from "@/test/render";
 
 describe("RunDetailPage", () => {
   it("shows header, live-progress region and the shortlist", async () => {
@@ -108,7 +110,10 @@ describe("RunDetailPage", () => {
 
   it("cancels an active run after confirmation", async () => {
     const user = userEvent.setup();
-    renderApp("/runs/13", { role: "admin" });
+    renderComponent(function Header() {
+      const run = useRun(13);
+      return run.data ? <RunHeader run={run.data} live="disabled" /> : null;
+    });
 
     await user.click(await screen.findByRole("button", { name: "Hủy" }));
     await user.click(await screen.findByRole("button", { name: "Hủy lần chạy" }));

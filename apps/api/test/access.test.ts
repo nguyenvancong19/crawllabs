@@ -64,10 +64,19 @@ test.skipIf(!pgAvailable)("login, tenant isolation, admin access and revocation"
       expect((await get("reference-lists/" + lists[0] + "/items")).statusCode).toBe(404);
       expect((await get("reference-lists/" + lists[1] + "/items")).statusCode).toBe(200);
       expect((await db.selectFrom("reference_list").select("id").where("is_active", "=", true).execute())).toHaveLength(2);
+      for (const path of ["runs", "reference-lists", "human-tasks", "schedules", "api-keys"]) {
+        expect((await get(path, admin)).statusCode, path).toBe(403);
+      }
+      for (const path of ["runs", "runs/keyword-preview", "runs/excel-preview", "runs/excel-batch", "schedules", "reference-lists"]) {
+        const response = await app.inject({ method: "POST", url: "/api/v1/" + path, headers: admin.headers });
+        expect(response.statusCode, path).toBe(403);
+      }
+      expect((await get("runs")).statusCode).toBe(200);
       const users = await get("users", admin);
       expect(users.statusCode).toBe(200);
       expect(users.json()).toContainEqual(expect.objectContaining({ id: owner.id, email_verified: true, run_counts: { queued: 1 } }));
       const lock = (id: number) => app.inject({ method: "PATCH", url: "/api/v1/users/" + id, headers: admin.headers, payload: { is_active: false } });
+      expect((await app.inject({ method: "PATCH", url: "/api/v1/users/" + admin.id, headers: admin.headers, payload: { role: "operator" } })).statusCode).toBe(403);
       expect((await lock(admin.id)).statusCode).toBe(409);
       expect((await lock(member.id)).statusCode).toBe(200);
       expect((await get("me")).statusCode).toBe(401);

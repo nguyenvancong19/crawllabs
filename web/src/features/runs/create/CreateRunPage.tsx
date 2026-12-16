@@ -1,4 +1,3 @@
-import { useHasRole } from "@/auth/RequireRole";
 import { NexscopeOptions } from "./NexscopeOptions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -21,7 +20,6 @@ import { cn } from "@/lib/utils";
 import { useMeta } from "@/meta/useMeta";
 
 import { SerpDepthSelect } from "./SerpDepthSelect";
-import { ExcelBatchPanel } from "./ExcelBatchPanel";
 import { AreaField } from "./AreaField";
 import { createRunSchema, DEFAULT_SERP_DEPTH, defaultValues, parseKeywords, REUSE_OPTIONS, toRunCreate, type CreateRunValues } from "./create-run-schema";
 import { KeywordPreviewPanel } from "./KeywordPreviewPanel";
@@ -51,7 +49,6 @@ function applyServerErrors(error: unknown, setError: UseFormSetError<CreateRunVa
 }
 
 export function CreateRunPage() {
-  const isAdmin = useHasRole("admin");
   const meta = useMeta();
   return (
     <div className="space-y-6">
@@ -59,7 +56,6 @@ export function CreateRunPage() {
         <ArrowLeftIcon aria-hidden className="size-4" /> Lần chạy
       </Link>
       <PageHeader title="Tạo lần chạy" description="Nhập sản phẩm, mô hình nhà cung cấp, thành phố và nguồn; hệ thống sẽ sinh truy vấn, thu thập và chấm điểm nhà cung cấp." />
-      {isAdmin && <details className="rounded-xl border p-4"><summary className="cursor-pointer font-medium">Tạo nhiều lần chạy từ Excel</summary><div className="mt-4"><ExcelBatchPanel /></div></details>}
       {meta.isPending ? <LoadingRows rows={4} /> : meta.isError ? (
         <ErrorState message={meta.error.message} onRetry={() => void meta.refetch()} />
       ) : <CreateRunForm meta={meta.data} />}
