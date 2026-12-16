@@ -1,0 +1,70 @@
+schema_ver: "2"
+# Chấm điểm đầu mối (yêu cầu Bên A 23/10/2026): hai chỉ số riêng và nhóm A–D.
+# - Điểm tiềm năng: dấu hiệu năng lực bán buôn. Thiếu dấu hiệu = 0 điểm cho tiêu chí đó, KHÔNG loại.
+# - Độ đầy đủ liên hệ: chỉ tính kênh của chính công ty (không tính SĐT ban tổ chức / nền tảng / dùng chung).
+# - Pháp nhân, vốn, số năm, địa chỉ chỉ để tham khảo; giá / MOQ / tồn kho không tham gia chấm điểm.
+# Mỗi tiêu chí lấy mức `s` cao nhất trong các tín hiệu khớp; tổng trọng số mỗi chỉ số = 100.
+potential:
+  business_model:
+    weight: 25
+    signals:
+      - {when: {tags_any: [wholesale, multi_brand, import_trading, supply_chain]}, s: 1, reason: "Bán buôn / phân phối / thương mại, chuỗi cung ứng"}
+      - {when: {all: [{tags_any: [retail, dropshipping]}, {has_claim: wholesale_signals}]}, s: 0.7, reason: "Bán lẻ hoặc dropship, có dấu hiệu bán sỉ"}
+      - {when: {tags_any: [retail, dropshipping]}, s: 0.3, reason: "Bán lẻ / dropship"}
+  brand_portfolio:
+    weight: 20
+    signals:
+      - {when: {brand_count_gte: 5}, s: 1, reason: "Kinh doanh từ 5 thương hiệu quốc tế trở lên"}
+      - {when: {brand_count_gte: 3}, s: 0.7, reason: "Kinh doanh 3–4 thương hiệu quốc tế"}
+      - {when: {brand_count_gte: 2}, s: 0.5, reason: "Kinh doanh 2 thương hiệu quốc tế"}
+      - {when: {brand_count_gte: 1}, s: 0.3, reason: "Kinh doanh 1 thương hiệu quốc tế"}
+  b2b_channel:
+    weight: 15
+    signals:
+      - {when: {text_matches: "招商|加盟|代理商|分销|渠道商|经销网络|合作门店|美容院供货|批发客户|一手货源|B2B"}, s: 1, reason: "Có kênh khách hàng B2B / đại lý / cửa hàng"}
+      - {when: {source_group_kind_in: ["1688"]}, s: 0.6, reason: "Có gian hàng trên sàn B2B 1688"}
+  logistics_scale:
+    weight: 15
+    signals:
+      - {when: {has_claim: scale_signals}, s: 1, reason: "Có dấu hiệu quy mô / kho hàng"}
+      - {when: {text_matches: "仓库|仓储|物流中心|分公司|分仓|发货中心|配送中心"}, s: 0.7, reason: "Nhắc kho / chi nhánh / phân phối"}
+  import_trade:
+    weight: 15
+    signals:
+      - {when: {has_claim: trade_signals}, s: 1, reason: "Có hoạt động nhập khẩu / xuyên biên giới / chuỗi cung ứng"}
+      - {when: {text_matches: "进口|跨境|保税|报关|海外直采|一般贸易|原装进口"}, s: 0.7, reason: "Nhắc nhập khẩu / hàng xuyên biên giới"}
+  track_record:
+    weight: 10
+    signals:
+      - {when: {claim_number_gte: {field: 1688.chengxintong_years, value: 3}}, s: 1, reason: "Từ 3 năm 诚信通 trên 1688"}
+      - {when: {age_years_gte: 3}, s: 1, reason: "Hoạt động từ 3 năm"}
+      - {when: {text_matches: "参展|展会|博览会|美博会"}, s: 0.7, reason: "Tham gia triển lãm / hội chợ"}
+      - {when: {source_group_kind_in: ["1688", "dir"]}, s: 0.4, reason: "Có mặt trên sàn / danh bạ B2B"}
+contact:
+  own_phone: 30
+  wechat: 20
+  contact_person: 15
+  email: 10
+  website_or_shop: 15
+  address: 10
+contacts:
+  # Domain trang triển lãm (SĐT ở đó thường của ban tổ chức). Thêm khi nhập danh sách triển lãm.
+  organizer_hosts: []
+  organizer_terms: "主办|承办|组委会|展会|博览会|展览"
+  # Sàn / nhà thuốc online: số 400/800 và số 客服 ở đó là của sàn (cộng với dedup.platform_domains: 1688, taobao, jd…).
+  platform_hosts: [jianke.com, pinduoduo.com, yangkeduo.com, vip.com, kaola.com, suning.com, smzdm.com, dangdang.com, douyin.com, xiaohongshu.com]
+  platform_terms: "客服|平台|服务热线|投诉"
+  max_phones: 6                # trang có hơn 6 SĐT = danh sách cửa hàng / danh bạ, không coi là số của công ty
+groups:
+  high_potential: 50           # chốt sau khi chấm lại run 9–13 (make admin ARGS="run rescore …")
+  c_min_potential: 20          # có liên hệ nhưng tiềm năng dưới mức này (quầy hãng, cửa hàng miễn thuế) → không xếp C
+  direct_channels: [own_phone, wechat, email]
+  d_types: [unrelated, brand_owner]
+  d_types_unless_supplying: [oem]   # nhà máy cũng bán buôn / phân phối / thương mại thì không loại cứng (yêu cầu Bên A)
+  d_only_tags: [oem_odm, ecommerce_ops]
+warning_penalty: 10            # mỗi cờ warning (hàng xám, tự nhận ủy quyền…); note / check không trừ
+shortlist:
+  size: 30
+  groups: [A, B, C]            # A → B → C, rồi điểm tiềm năng, rồi độ đầy đủ liên hệ
+  exclude_levels: [critical]
+  exclude_outside_region: true # chắc chắn ở nơi khác → "Ngoài khu vực"

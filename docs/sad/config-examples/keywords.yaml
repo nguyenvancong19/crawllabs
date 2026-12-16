@@ -1,0 +1,41 @@
+schema_ver: "1"
+brands:
+  estee_lauder:
+    name_cn: 雅诗兰黛
+    name_en: Estée Lauder
+    aliases: [雅诗兰黛, Estee Lauder, ESTEE LAUDER, EL]
+    product_aliases: [小棕瓶, 特润修护精华, DW粉底液, 小棕瓶眼霜]
+    premium: true
+  lancome:
+    name_cn: 兰蔻
+    name_en: Lancôme
+    aliases: [兰蔻, Lancome, LANCOME]
+    product_aliases: [小黑瓶, 菁纯, 粉水, 极光水]
+    premium: true
+cities:
+  guangzhou:
+    name_cn: 广州
+    aliases: [广州, 广州市]
+    province: 广东省
+    admin_prefix: "4401"          # USCC ký tự 3–8 bắt đầu bằng mã này
+    area_codes: ["020"]
+supplier_types:
+  wholesaler:   {label: Wholesaler,   terms: [批发, 批发商, 化妆品批发]}
+  distributor:  {label: Distributor,  terms: [总代理, 一级代理, 经销商, 代理商]}
+  trading:      {label: Trading company, terms: [贸易有限公司, 贸易公司, 商贸]}
+  supply_chain: {label: Supply-chain, terms: [供应链, 供应链管理]}
+templates:
+  - "{brand_cn} {type_term} {city_cn}"
+  - "{brand_cn} {city_cn} {type_term}"
+  - "{product_alias} {type_term} {city_cn}"
+  - "{brand_cn} {city_cn} 化妆品 {type_term}"
+source_overrides:
+  alibaba1688:
+    templates: ["{brand_cn} {type_term}", "{product_alias} 批发"]
+    use_region_filter: true
+llm_variants:
+  enabled: true
+  max: 8
+  must_contain_any: [brand, product_alias]
+  and_any: [city, type_term]
+max_queries: 30

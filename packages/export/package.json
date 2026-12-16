@@ -1,0 +1,25 @@
+{
+  "name": "@sourcinghub/export",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Excel/CSV export of a run snapshot (SAD 05 §5.11), driven by export_columns.yaml.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sourcinghub/core": "workspace:*",
+    "exceljs": "^4.4.0",
+    "fflate": "^0.8.3",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

@@ -1,0 +1,58 @@
+schema_ver: "1"
+baidu:
+  enabled: true
+  provider: dataforseo
+  mode: standard               # standard (task_post + pingback/task_get) | live
+  depth: 50
+  rate: {per: 60s, count: 100}
+  exclude_ads: true
+bing_cn:
+  enabled: true
+  provider: dataforseo
+  mode: standard
+  depth: 50
+  language: zh-CN
+  rate: {per: 60s, count: 100}
+website:
+  enabled: true
+  egress: sg                   # sg | hk | proxy:<name>
+  concurrency: 16
+  per_domain: {rate: {per: 6s, count: 1}, delay_jitter_s: [1, 4]}
+  timeout_s: 30
+  max_body_mb: 8
+  max_redirects: 5
+  render: auto                 # http | browser | auto
+  render_threshold_chars: 300
+  max_pages_per_domain: 4
+  subpage_anchors: [联系我们, 联系方式, 关于我们, 公司简介, 公司介绍]
+  respect_robots: true
+  screenshot: {min_relevance: 0.3, max_height_px: 12000, quality: 75}
+  retry: {max_attempts: 4, base_s: 20}
+  circuit: {failure_threshold: 5, cooldown_s: 600}
+  exclude_domains: [baidu.com, bing.com, weibo.com, zhihu.com, douyin.com, xiaohongshu.com, taobao.com, jd.com, tmall.com]
+  directory_domains: []        # trang thư mục/rao vặt — vẫn fetch, gắn site_kind=directory
+  strip_query_params: [utm_*, spm, from, tracelog, bd_vid]
+alibaba1688:
+  enabled: true
+  profiles: {site: alibaba1688, pick: lru, prefer_checkpoint_profile: true, lease_s: 600}
+  global_rate: {per: 60s, count: 20}     # trần toàn cục src:alibaba1688, không tăng theo số profile
+  egress: sg
+  delay_s: [8, 25]
+  max_pages_per_hour: 120
+  active_hours: {start: "08:00", end: "23:00", tz: Asia/Shanghai}
+  max_shops_per_query: 20
+  session_check_every_min: 45
+  human_task_timeout_h: 4
+  circuit: {failure_threshold: 2, cooldown_s: 1800}
+  detect:
+    login_url_patterns: ["login.1688.com", "login.taobao.com", "passport.1688.com", "passport.alibaba.com"]
+    captcha_url_patterns: ["/punish", "_____tmd_____"]
+    captcha_selectors: ["#nc_1_n1z", ".nc-container", "#baxia-dialog-content"]
+  selectors:                   # cấu hình được khi giao diện 1688 đổi (HĐ 7.2)
+    shop_name: ".company-name"
+    business_model: ".biz-type"
+    chengxintong_years: ".year-num"
+    badges: ".shop-badge"
+amap:
+  enabled: false               # bật khi Bên A có key hợp lệ cho mục đích kinh doanh
+  rate: {per: 60s, count: 30}

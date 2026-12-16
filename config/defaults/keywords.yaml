@@ -1,0 +1,382 @@
+schema_ver: "1"
+brands:
+  # owner_names: tập đoàn sở hữu brand ở Trung Quốc; chỉ ghi khi đã chắc (Paula's Choice, Murad, Hourglass,
+  # Bioderma, Obagi, Charlotte Tilbury để trống, nhận chủ thương hiệu qua official_domains).
+  # aliases / product_aliases: dùng để tìm VÀ nhận diện. context_aliases: biệt danh dễ trùng nghĩa
+  # (雕牌 = bột giặt, 铅笔 = bút chì…) — chỉ nhận diện khi cùng câu có từ ngành mỹ phẩm, không bao giờ
+  # thành truy vấn. Tên Latin ≤ 4 ký tự (MAC, NARS, YSL, CT, EL) tự động được coi là context.
+  estee_lauder:
+    name_cn: 雅诗兰黛
+    name_en: Estée Lauder
+    aliases: [雅诗兰黛, Estee Lauder, ESTEE LAUDER]
+    product_aliases: [小棕瓶, 特润修护精华露, 微雕眼霜, 抗蓝光眼霜, DW粉底液]
+    context_aliases: [EL, 钢铁侠面膜]
+    # Sản phẩm mục tiêu tháng 10/2026 (Bên A): Advanced Night Repair Serum 50ml và Eye Supercharged Gel-Crème 15ml.
+    products:
+      anr_serum:
+        official_name: 雅诗兰黛特润修护肌活精华露
+        common_names: [小棕瓶精华, 小棕瓶, 特润修护露, 特润修护肌活精华露, 特润修护精华露, Advanced Night Repair Serum]
+        variants: {50ml: 50ml}
+      anr_eye_lift: {official_name: 雅诗兰黛特润修护精华眼霜, common_names: [微雕眼霜, 小棕瓶提拉眼霜, 双管眼霜, 小棕瓶微雕眼霜]}
+      anr_eye_gel:
+        official_name: 雅诗兰黛特润修护肌活精华眼霜
+        common_names: [小棕瓶眼霜, 抗蓝光眼霜, Eye Supercharged Gel-Crème, Eye Supercharged Gel-Creme, Supercharged Gel-Crème]
+        variants: {15ml: 15ml}
+    premium: true
+    official_domains: [esteelauder.com.cn, esteelauder.com, elcompanies.com, elcompanies.com.cn]
+    owner_names: [雅诗兰黛]
+  lancome:
+    name_cn: 兰蔻
+    name_en: Lancôme
+    aliases: [兰蔻, Lancome, LANCOME]
+    product_aliases: [小黑瓶, 菁纯, 极光水]
+    context_aliases: [法兰西一枝花, 法兰西之花, 粉水]   # 粉水 cũng là sản phẩm của Bioderma
+    premium: true
+    official_domains: [lancome.com.cn, lancome.com, lorealchina.com, loreal.com, loreal.com.cn]
+    owner_names: [欧莱雅]
+  dior:
+    name_cn: 迪奥
+    name_en: Dior
+    aliases: [迪奥, Christian Dior]
+    product_aliases: [迪奥口红, 迪奥香水]
+    context_aliases: [雕牌]           # 雕牌 cũng là nhãn bột giặt của 纳爱斯
+    premium: true
+    official_domains: [dior.com, dior.cn]
+    owner_names: [路威酩轩]
+  ysl:
+    name_cn: 圣罗兰
+    name_en: Yves Saint Laurent
+    aliases: [圣罗兰, 伊夫·圣罗兰, 伊夫圣罗兰, Yves Saint Laurent, YSL美妆]
+    product_aliases: [YSL口红, YSL唇釉, 圣罗兰口红, 圣罗兰唇釉]
+    context_aliases: [杨树林]
+    # Mục tiêu tháng 10/2026 (Bên A): YSL Loveshine Candy Glow, màu 5B Nude Crush và 7B Nude Pleasure.
+    # Candy Glaze, Loveshine Lip Oil Stick là dòng khác: không bao giờ tính là Candy Glow.
+    products:
+      candy_glow:
+        official_name: YSL Loveshine Candy Glow
+        common_names: [Loveshine Candy Glow, Candy Glow, 圣罗兰Candy Glow]
+        variants: {5B: Nude Crush, 7B: Nude Pleasure}
+        exclude_names: [Candy Glaze, Lip Oil Stick, Loveshine Lip Oil, 唇油棒]
+      lip: {official_name: YSL唇部, common_names: [YSL口红, YSL唇釉, YSL唇部, 圣罗兰口红, 圣罗兰唇釉, 圣罗兰唇部]}
+    premium: true
+    official_domains: [yslbeauty.com, yslbeauty.com.cn]
+    owner_names: [欧莱雅]
+  bobbi_brown:
+    name_cn: 芭比波朗
+    name_en: Bobbi Brown
+    aliases: [芭比波朗, 芭比布朗, 波比布朗, Bobbi Brown]
+    context_aliases: [五花肉]          # cũng là phấn má Hourglass (và… thịt ba chỉ)
+    premium: true
+    official_domains: [bobbibrown.com, bobbibrown.com.cn]
+    owner_names: [雅诗兰黛]
+  mac:
+    name_cn: 魅可
+    name_en: MAC
+    aliases: [魅可, MAC Cosmetics]
+    context_aliases: [子弹头, 小辣椒]   # 小辣椒 cũng là hãng điện thoại
+    premium: true
+    official_domains: [maccosmetics.com, maccosmetics.com.cn]
+    owner_names: [雅诗兰黛]
+  nars:
+    name_cn: 纳斯
+    name_en: NARS
+    aliases: [纳斯, 娜斯, NARS Cosmetics]
+    premium: true
+    official_domains: [narscosmetics.com, narscosmetics.com.cn]
+    owner_names: [资生堂]
+  charlotte_tilbury:
+    name_cn: 夏洛特蒂铂丽
+    name_en: Charlotte Tilbury
+    aliases: [夏洛特蒂铂丽, 夏洛特蒂尔伯里, Charlotte Tilbury]
+    context_aliases: [CT]
+    premium: true
+    official_domains: [charlottetilbury.com]
+  hourglass:
+    name_cn: Hourglass           # không có tên Trung chính thức; truy vấn tự thêm 彩妆
+    name_en: Hourglass
+    latin_name_only: true
+    aliases: [Hourglass]
+    context_aliases: [沙漏, 五花肉]
+    premium: true
+    official_domains: [hourglasscosmetics.com]
+  kiehls:
+    name_cn: 科颜氏
+    name_en: Kiehl's
+    aliases: [科颜氏, 契尔氏, Kiehl's, Kiehls]
+    context_aliases: ["724"]
+    premium: true
+    official_domains: [kiehls.com.cn, kiehls.com]
+    owner_names: [欧莱雅]
+  obagi:
+    name_cn: 欧邦琪
+    name_en: Obagi
+    aliases: [欧邦琪, Obagi]
+    premium: true
+    official_domains: [obagi.com]
+  paulas_choice:
+    name_cn: 宝拉珍选
+    name_en: Paula's Choice
+    aliases: [宝拉珍选, Paula's Choice, Paulas Choice]
+    context_aliases: [宝拉大妈]
+    official_domains: [paulaschoice.com, paulaschoice.com.cn]
+  skinceuticals:
+    name_cn: 修丽可
+    name_en: SkinCeuticals
+    aliases: [修丽可, SkinCeuticals]
+    context_aliases: [杜克]
+    premium: true
+    official_domains: [skinceuticals.com, skinceuticals.com.cn]
+    owner_names: [欧莱雅]
+  cle_de_peau:
+    name_cn: 肌肤之钥
+    name_en: Clé de Peau Beauté
+    aliases: [肌肤之钥, 柯丽柏蒂, Cle de Peau, Clé de Peau]
+    context_aliases: [CPB, 小剪刀, 剪刀牌]
+    premium: true
+    official_domains: [cledepeau-beaute.com, cledepeau-beaute.com.cn]
+    owner_names: [资生堂]
+  clinique:
+    name_cn: 倩碧
+    name_en: Clinique
+    aliases: [倩碧, Clinique]
+    context_aliases: [铅笔]
+    premium: true
+    official_domains: [clinique.com, clinique.com.cn]
+    owner_names: [雅诗兰黛]
+  la_roche_posay:
+    name_cn: 理肤泉
+    name_en: La Roche-Posay
+    aliases: [理肤泉, La Roche-Posay, La Roche Posay]
+    context_aliases: [B5, K乳, DUO乳]
+    official_domains: [laroche-posay.com, laroche-posay.com.cn]
+    owner_names: [欧莱雅]
+  bioderma:
+    name_cn: 贝德玛
+    name_en: Bioderma
+    aliases: [贝德玛, Bioderma]
+    context_aliases: [粉水, 蓝水]       # 粉水 cũng là nước hoa hồng Lancôme
+    official_domains: [bioderma.com, bioderma.com.cn]
+  murad:
+    name_cn: 慕拉得
+    name_en: Murad
+    aliases: [慕拉得, 慕拉, 慕勒, Murad]
+    official_domains: [murad.com]
+  eucerin:
+    name_cn: 优色林
+    name_en: Eucerin
+    aliases: [优色林, Eucerin]
+    context_aliases: [万用膏]
+    official_domains: [eucerin.com, eucerin.com.cn]
+    owner_names: [拜尔斯道夫]
+  kerastase:
+    name_cn: 卡诗
+    name_en: Kérastase
+    aliases: [卡诗, Kerastase, Kérastase]
+    context_aliases: [鱼子酱, 黑钻]
+    premium: true
+    official_domains: [kerastase.com, kerastase.com.cn]
+    owner_names: [欧莱雅]
+  loccitane:
+    name_cn: 欧舒丹
+    name_en: L'Occitane
+    aliases: [欧舒丹, L'Occitane, LOccitane]
+    context_aliases: [樱花, 乳木果]
+    premium: true
+    official_domains: [loccitane.com, loccitane.cn, loccitane.com.cn]
+    owner_names: [欧舒丹]
+  # name_cn bắt buộc là tên tiếng Trung: truy vấn tiếng Anh ("Flower Knows") chỉ ra shop hoa.
+  flower_knows:
+    name_cn: 花知晓
+    name_en: Flower Knows
+    aliases: [花知晓, Flower Knows, FlowerKnows]
+    premium: false
+  colorkey:
+    name_cn: 珂拉琪
+    name_en: Colorkey
+    aliases: [珂拉琪, Colorkey, COLORKEY]
+    premium: false
+cities:
+  guangzhou:
+    name_cn: 广州
+    name_vi: Quảng Châu
+    aliases: [广州, 广州市]
+    province: 广东省
+    admin_prefix: "4401"          # USCC ký tự 3–8 bắt đầu bằng mã này
+    area_codes: ["020"]
+supplier_types:
+  oem: {label: "Nhà máy OEM/ODM", terms: [生产厂家, OEM, ODM, manufacturer]}
+  wholesaler:   {label: Wholesaler,   terms: [批发, 批发商, 化妆品批发, 货源]}
+  distributor:  {label: Distributor,  terms: [总代理, 一级代理, 经销商, 代理商, 供应商]}
+  trading:      {label: Trading company, terms: [贸易有限公司, 贸易公司, 商贸]}
+  supply_chain: {label: Supply-chain, terms: [供应链, 供应链管理]}
+templates:
+  - "{brand_cn} {type_term} {city_cn}"
+  - "{brand_cn} {city_cn} {type_term}"
+  - "{product_alias} {type_term} {city_cn}"
+  - "{brand_cn} {city_cn} 化妆品 {type_term}"
+source_overrides:
+  baidu_b2b:                    # 爱采购 toàn quốc: lọc khu vực theo địa chỉ trong hồ sơ shop
+    templates: ["{brand_cn} {type_term}", "{product_alias} 批发", "{brand_cn} {city_cn}"]
+    use_region_filter: true
+  alibaba1688:
+    templates: ["{brand_cn} {type_term}", "{product_alias} 批发"]
+    use_region_filter: true
+llm_variants:
+  enabled: true
+  max: 8
+  must_contain_any: [brand, product_alias]
+  and_any: [city, type_term]
+max_queries: 30
+# Gói truy vấn của Bên A (23/10/2026): tìm nhà bán buôn / phân phối / thương mại mỹ phẩm quốc tế đa thương hiệu.
+# Mỗi lần chạy chọn gói khi tạo; gói `default: true` được chọn sẵn. `cities`: chỉ dùng cho run ở các thành phố đó
+# (để trống = mọi thành phố). Truy vấn chạy nguyên văn trên Baidu / Bing / 爱采购, sau truy vấn khách tự nhập và
+# trước truy vấn ghép thương hiệu; trùng nhau thì gộp, nhà cung cấp trùng được gộp theo pháp nhân như mọi kết quả khác.
+# Kết quả của truy vấn trong gói không cần nhắc tên một thương hiệu cụ thể, chỉ cần từ ngữ mỹ phẩm quốc tế (pack_relevance_terms).
+query_packs:
+  guangzhou:
+    label: "Kết hợp Quảng Châu"
+    priority: 1
+    default: true
+    cities: [guangzhou]
+    queries:
+      - "广州 欧美大牌护肤品 批发 公司"
+      - "广州 国际一线美妆品牌 供应链"
+      - "广州 欧美高端护肤品 贸易商"
+      - "广州 进口大牌化妆品 多品牌 批发"
+      - "广州 欧美大牌美妆 渠道商"
+      - "广州 国际品牌护肤品 现货批发"
+      - "广州 进口美妆 全球采购 贸易公司"
+      - "广州 欧美大牌护肤品 大宗采购"
+      - "广州 国际大牌美妆 保税仓 供应链"
+      - "广州 高端进口护肤品 分销商"
+      - "广州 欧美一线美妆 品牌集合 供应商"
+      - "广州 国际品牌美妆 批发 内地仓库"
+  intl_premium:
+    label: "Mỹ phẩm Âu Mỹ cao cấp, thương hiệu quốc tế"
+    priority: 2
+    default: true
+    queries:
+      - 欧美大牌护肤品批发
+      - 欧美一线化妆品批发
+      - 国际一线护肤品牌批发
+      - 欧美大牌美妆供应链
+      - 进口大牌护肤品批发
+      - 国际品牌美妆贸易公司
+      - 欧美品牌化妆品代理商
+      - 国际美妆品牌分销商
+      - 欧美大牌护肤品货源
+      - 一线品牌化妆品供应商
+      - 进口品牌护肤品渠道商
+      - 国际美妆多品牌批发
+      - 欧美高端护肤品贸易商
+      - 高端进口美妆批发商
+      - 欧美一线美妆品牌供应商
+      - 国际大牌化妆品批发
+      - 欧美进口护肤品批发
+      - 国际知名品牌护肤品批发
+  multi_brand_trade:
+    label: "Bán buôn lớn, phân phối, thương mại đa thương hiệu"
+    priority: 3
+    default: true
+    queries:
+      - 欧美大牌美妆渠道商
+      - 国际美妆品牌供应链企业
+      - 国际美妆品牌渠道商
+      - 国际品牌化妆品经销商
+      - 国际品牌化妆品贸易商
+      - 多品牌进口美妆批发商
+      - 国际大牌美妆经销商
+      - 欧美护肤品批发公司
+      - 进口化妆品贸易有限公司
+      - 国际美妆品牌代理公司
+      - 欧美大牌护肤品一级代理
+      - 国际品牌护肤品批发渠道
+      - 欧美大牌美妆批发商
+      - 国际名牌化妆品供应商
+      - 国际护肤品牌批发代理
+      - 多品牌美妆贸易公司
+  supply_chain:
+    label: "Chuỗi cung ứng, thu mua quốc tế, nguồn hàng lớn"
+    priority: 4
+    default: true
+    queries:
+      - 国际大牌美妆全球采购
+      - 欧美大牌全球采购
+      - 国际美妆品牌集采
+      - 欧美护肤品大宗采购
+      - 国际大牌化妆品大宗贸易
+      - 国际美妆品牌供应链管理
+      - 进口美妆全球供应链
+      - 欧美高端美妆供应链公司
+      - 国际美妆采购贸易公司
+      - 国际品牌美妆跨境供应链
+      - 大牌美妆海外采购商
+      - 进口美妆供应链企业
+      - 国际护肤品牌货源整合商
+      - 欧美大牌美妆资源整合
+  stock_china:
+    label: "Hàng sẵn kho, bán số lượng lớn, kho tại Trung Quốc đại lục"
+    priority: 5
+    default: true
+    queries:
+      - 欧美大牌美妆现货批发
+      - 国际品牌护肤品现货批发
+      - 进口大牌护肤品现货
+      - 国际大牌美妆仓储批发
+      - 欧美大牌护肤品仓库
+      - 进口美妆国内现货
+      - 国际品牌美妆内地仓库
+      - 欧美大牌护肤品内地发货
+      - 进口护肤品批发仓库
+      - 国际大牌化妆品批量供货
+      - 欧美大牌护肤品整箱批发
+      - 国际品牌美妆批量采购
+  duty_free_parallel:
+    label: "Miễn thuế, nhập khẩu song song, xuyên biên giới (mở rộng)"
+    priority: 8
+    default: false
+    caution: "Tìm kiếm mở rộng: kiểm tra kỹ nguồn gốc, hạn dùng, điều kiện lưu thông và tình trạng hàng; giá rẻ không có nghĩa là nguồn an toàn hay hợp pháp."
+    queries:
+      - 免税美妆供应链
+      - 国际大牌免税美妆批发
+      - 欧美护肤品平行进口贸易商
+      - 国际品牌美妆跨境贸易
+      - 进口美妆保税仓供应链
+      - 欧美大牌免税货源
+      - 国际大牌美妆保税仓
+      - 进口高端护肤品跨境供应链
+      - 欧美大牌护肤品海外直采
+      - 国际大牌美妆平行贸易
+  excess_stock:
+    label: "Hàng tồn kho thương mại, hàng kênh, nguồn đặc biệt (mở rộng)"
+    priority: 9
+    default: false
+    caution: "Tìm kiếm mở rộng: kiểm tra kỹ nguồn gốc, hạn dùng, điều kiện lưu thông và tình trạng hàng; giá rẻ không có nghĩa là nguồn an toàn hay hợp pháp."
+    queries:
+      - 国际美妆品牌库存贸易商
+      - 欧美大牌化妆品库存批发
+      - 国际品牌护肤品库存货源
+      - 欧美大牌美妆渠道货源
+      - 国际品牌化妆品尾货批发
+      - 进口大牌护肤品清仓批发
+  # Chỉ dùng khi thêm thành phố tương ứng vào `cities` (hiện tập trung Quảng Châu).
+  hangzhou:
+    label: "Kết hợp Hàng Châu"
+    priority: 1
+    default: true
+    cities: [hangzhou]
+    queries: ["杭州 欧美大牌护肤品批发", "杭州 国际美妆品牌供应链", "杭州 进口大牌化妆品贸易公司", "杭州 多品牌进口美妆批发", "杭州 国际护肤品牌渠道商"]
+  shenzhen:
+    label: "Kết hợp Thâm Quyến"
+    priority: 1
+    default: true
+    cities: [shenzhen]
+    queries: ["深圳 欧美大牌美妆供应链", "深圳 国际品牌化妆品批发"]
+  yiwu:
+    label: "Kết hợp Nghĩa Ô"
+    priority: 1
+    default: true
+    cities: [yiwu]
+    queries: ["义乌 进口大牌护肤品批发"]
+# Kết quả của truy vấn trong gói được giữ khi tiêu đề / đoạn trích có một trong các từ này (thay cho tên thương hiệu).
+pack_relevance_terms: [大牌, 一线品牌, 国际品牌, 国际美妆, 欧美, 进口, 化妆品, 护肤品, 美妆, 彩妆]

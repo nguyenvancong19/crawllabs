@@ -1,0 +1,34 @@
+{
+  "name": "sourcinghub-saas",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint . && pnpm --filter sourcinghub-web lint",
+    "test": "pnpm -r test",
+    "openapi": "pnpm --filter @sourcinghub/api openapi && pnpm --filter sourcinghub-web codegen",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm --filter @sourcinghub/api openapi:check",
+    "setup": "node scripts/setup.mjs",
+    "infra:up": "docker compose -f deploy/compose.dev.yml up -d",
+    "infra:down": "docker compose -f deploy/compose.dev.yml down",
+    "db:migrate": "pnpm --filter @sourcinghub/db migrate",
+    "admin:create": "pnpm --filter @sourcinghub/worker admin user create --role admin",
+    "dev": "node scripts/dev.mjs",
+    "build": "pnpm --filter sourcinghub-web build",
+    "test:sourcing": "pnpm --filter @sourcinghub/core test",
+    "test:saas-ui": "pnpm --filter sourcinghub-web test src/auth/__tests__/signup.test.tsx src/features/runs/create/__tests__"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.71.1"
+  },
+  "version": "0.1.0",
+  "description": "Independent procurement SaaS derived from the CrawlLabs base"
+}

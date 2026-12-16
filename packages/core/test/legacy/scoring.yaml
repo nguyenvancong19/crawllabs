@@ -1,0 +1,16 @@
+schema_ver: "1"
+# Trọng số mặc định theo PL01 §7. Tổng trọng số phải bằng 100 (validate khi lưu).
+criteria:
+  type_match:       {weight: 25}   # 1 đúng loại · 0.5 loại gần (classify_rules.near_types) · 0 oem/retail/unrelated
+  legal_verified:   {weight: 20}   # 1 verified · 0.5 USCC hợp lệ chưa tra · 0
+  brand_mention:    {weight: 15}   # 1 ≥2 source group · 0.5 1 group · 0
+  crosscheck_level: {weight: 15}   # tỷ lệ {tên, SĐT, địa chỉ} đạt ≥ cross_checked
+  years_active:     {weight: 15, full_at_years: 5, zero_below_years: 1}   # tuyến tính giữa 1 và 5
+  city_match:       {weight: 10}   # 1 có địa chỉ và khớp thành phố
+warning_penalty: 10
+shortlist:
+  size: 30
+  min_score: 40
+  exclude_levels: [critical]
+  exclude_types: [oem, unrelated, retail, brand_owner]
+  exclude_outside_region: true     # nhà cung cấp chắc chắn ở nơi khác → danh sách "Ngoài khu vực"

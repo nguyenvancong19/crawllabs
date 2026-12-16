@@ -1,0 +1,37 @@
+schema_ver: "1"
+# Tên model chốt sau eval golden set (SAD ch.06 §6.6). Giá trị dưới đây là chỗ giữ chỗ.
+# structured: năng lực structured output của provider, dùng khi task đặt `structured: auto` (SAD 06 §6.3).
+providers:
+  openai:     {secret: openai,     structured: strict}
+  anthropic:  {secret: anthropic,  structured: tool}
+  gemini:     {secret: gemini,     structured: strict}
+  deepseek:   {secret: deepseek,   structured: json_mode, api_base: "https://api.deepseek.com"}
+  qwen:       {secret: qwen,       structured: json_mode, api_base: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"}
+  openrouter: {secret: openrouter, structured: json_mode, api_base: "https://openrouter.ai/api/v1"}
+tasks:
+  keyword_variants:
+    model: "deepseek/<chat-model>"
+    fallbacks: ["openai/<mini-model>"]
+    temperature: 0.3
+    max_output_tokens: 800
+    prompt: keyword_variants@v2
+  extract:
+    model: "<provider>/<model>"
+    fallbacks: ["<provider>/<model>", "<provider>/<model>"]
+    temperature: 0
+    max_input_tokens: 12000
+    max_output_tokens: 2000
+    mode: realtime             # realtime | batch
+    structured: auto           # strict | json_mode | tool | auto
+    micro_batch: {size: 8, wait_s: 20}
+    prompt: extract@v1
+  classify:
+    model: "<provider>/<model>"
+    fallbacks: ["<provider>/<model>"]
+    temperature: 0
+    prompt: classify@v1
+limits:
+  deepseek: {rpm: 300, tpm: 1000000, concurrency: 16}
+  openai:   {rpm: 500, tpm: 400000,  concurrency: 16}
+# Bắt buộc cho mọi model trong tasks (AI SDK không kèm bảng giá, ADR 0013). USD / 1 triệu token.
+pricing: {}                    # {"provider/model": {input_per_mtok: x, output_per_mtok: y}}

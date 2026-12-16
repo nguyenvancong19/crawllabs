@@ -1,0 +1,55 @@
+schema_ver: "1"
+# Toán tử `when` thuộc DSL giới hạn (SAD ch.05 §5.9); không eval mã tùy ý.
+rules:
+  - id: COUNTERFEIT_KW
+    level: critical
+    when: {any_claim_or_text_matches: "高仿|精仿|原单|A货|1:1|复刻"}
+    message: "Có từ khóa hàng nhái"
+  - id: REG_REVOKED
+    level: critical
+    when: {registry_in: {field: reg_status, values: [吊销, 注销]}}
+    message: "Doanh nghiệp bị thu hồi / giải thể"
+  - id: USCC_INVALID
+    level: critical
+    when: {uscc_checksum_invalid: true}
+    message: "Mã tín dụng doanh nghiệp sai số kiểm tra"
+  - id: NO_LEGAL_ENTITY
+    level: critical
+    when: {registry_found: false}
+    message: "Không tìm thấy pháp nhân khi tra cứu"
+  - id: AUTH_CLAIM_PREMIUM
+    level: warning
+    when: {authorization_claim_for_premium_brand: {regex: "官方授权|一级代理|总代理"}}
+    message: "Tự nhận ủy quyền chính thức / đại lý cấp 1 với brand cao cấp"
+  - id: YOUNG_COMPANY
+    level: warning
+    when: {age_years_lt: 1}
+    message: "Thành lập dưới 1 năm"
+  - id: SCOPE_NO_COSMETICS
+    level: warning
+    when: {registry_scope_not_matches: "化妆品|日化|美容护肤"}
+    message: "Ngành nghề đăng ký không có mỹ phẩm"
+  - id: PHONE_CONFLICT
+    level: warning
+    when: {verification_is: {field: phone, status: conflict}}
+    message: "SĐT mâu thuẫn giữa các nguồn"
+  - id: ADDRESS_CONFLICT
+    level: warning
+    when: {verification_is: {field: address, status: conflict}}
+    message: "Địa chỉ mâu thuẫn giữa các nguồn"
+  - id: SOCIAL_ONLY
+    level: warning
+    when: {all_groups_kind: social}
+    message: "Chỉ xuất hiện trên mạng xã hội"
+  - id: REGISTRY_PENDING
+    level: note
+    when: {all: [{in_shortlist: true}, {registry_entry_missing: true}]}
+    message: "Chưa tra cứu doanh nghiệp (điểm pháp nhân 0,5 là chưa kiểm, không phải đã xác minh)"
+  - id: SINGLE_SOURCE
+    level: note
+    when: {all_core_fields_status: unverified}
+    message: "Thông tin chỉ có 01 nguồn"
+  - id: OUT_OF_CITY
+    level: note
+    when: {any: [{phone_area_mismatch: true}, {uscc_region_mismatch: true}, {address_city_mismatch: true}]}
+    message: "Mã vùng / mã USCC / địa chỉ khác thành phố đã chọn"

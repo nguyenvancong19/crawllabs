@@ -1,0 +1,30 @@
+# Reference repos (read-only, not part of this project)
+crawl-lab/
+
+# Contract and personal documents (contain ID / bank details)
+*.docx
+
+# Local tooling
+.claude/
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+web/dist/
+web/.tanstack/
+coverage/
+*.tsbuildinfo
+
+# Runtime data
+/spool/
+/data/
+
+# Local config drafts for make admin ARGS="config set …"
+*.local.yaml
+
+/apps/worker/data/spool/

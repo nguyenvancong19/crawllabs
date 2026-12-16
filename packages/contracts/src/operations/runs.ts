@@ -1,0 +1,145 @@
+import { z } from "zod";
+import { ExcelPreviewRequest, ExcelPreview, ExcelBatchCreate, ExcelBatchCreated } from "../run-batches.ts";
+
+import { Accepted, QueryStatus, RunStatus } from "../common.ts";
+import { operations } from "../operation.ts";
+import { KeywordPreview, KeywordPreviewRequest, QualityGateOut, QueryLogPage, RecomputeAccepted, RecomputeRequest, RunCreate, RunDetail, RunListPage, SnapshotItem } from "../runs.ts";
+import { cursor, id, idempotencyKey, limit, pathOf } from "./params.ts";
+
+const runPath = pathOf({ run_id: id() });
+
+export const runOperations = operations("runs", [
+  { operationId: "preview_excel_runs", method: "post", path: "/runs/excel-preview", minRole: "operator", body: ExcelPreviewRequest, response: ExcelPreview },
+  { operationId: "create_excel_batch", method: "post", path: "/runs/excel-batch", minRole: "operator", status: 201, headers: idempotencyKey, body: ExcelBatchCreate, response: ExcelBatchCreated },
+  {
+    operationId: "download_combined_export",
+    method: "get",
+    path: "/runs/consolidated",
+    minRole: "viewer",
+    query: z.object({ run_ids: z.string().regex(/^\d{1,12}(?:,\d{1,12}){0,49}$/).meta({ description: "Mã lần chạy, cách nhau bởi dấu phẩy (tối đa 50), ví dụ 9,10,12" }) }),
+    response: z.string().meta({ format: "binary" }),
+    responseMediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    responseNotes: {
+      200: "Một file cho nhiều lần chạy: mỗi nhà cung cấp một dòng, gộp trùng giữa các lần chạy",
+      404: "Có lần chạy không tồn tại hoặc không thuộc người dùng",
+    },
+  },
+  {
+    operationId: "download_batch_export",
+    method: "get",
+    path: "/runs/excel-batch/{batch_id}/consolidated",
+    minRole: "viewer",
+    params: pathOf({ batch_id: z.uuid() }),
+    response: z.string().meta({ format: "binary" }),
+    responseMediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    responseNotes: {
+      200: "File tổng hợp của đợt: mỗi nhà cung cấp một dòng, gộp trùng giữa các brand, cột Đã biết / Chưa biết để khách điền",
+      404: "Không có đợt này trong các lần chạy của người dùng",
+    },
+  },
+  {
+    operationId: "create_run",
+    method: "post",
+    path: "/runs",
+    minRole: "operator",
+    status: 201,
+    headers: idempotencyKey,
+    body: RunCreate,
+    response: RunDetail,
+  },
+  {
+    operationId: "preview_run_keywords",
+    method: "post",
+    path: "/runs/keyword-preview",
+    minRole: "operator",
+    body: KeywordPreviewRequest,
+    response: KeywordPreview,
+  },
+  {
+    operationId: "list_runs",
+    method: "get",
+    path: "/runs",
+    minRole: "viewer",
+    query: z.object({
+      status: RunStatus.optional(),
+      batch_id: z.uuid().optional(),
+      brand: z.string().optional(),
+      city: z.string().optional(),
+      created_by: z.int().optional(),
+      has_open_human_task: z.boolean().optional(),
+      include_archived: z.boolean().default(false),
+      created_from: z.iso.datetime({ offset: true }).optional(),
+      created_to: z.iso.datetime({ offset: true }).optional(),
+      cursor: cursor(),
+      limit: limit(50, 200),
+    }),
+    response: RunListPage,
+  },
+  { operationId: "get_run", method: "get", path: "/runs/{run_id}", minRole: "viewer", params: runPath, response: RunDetail },
+  {
+    operationId: "get_run_quality_gate",
+    method: "get",
+    path: "/runs/{run_id}/quality-gate",
+    minRole: "viewer",
+    params: runPath,
+    response: QualityGateOut,
+  },
+  {
+    operationId: "cancel_run",
+    method: "post",
+    path: "/runs/{run_id}/cancel",
+    minRole: "operator",
+    params: runPath,
+    response: RunDetail,
+  },
+  {
+    operationId: "archive_run",
+    method: "post",
+    path: "/runs/{run_id}/archive",
+    minRole: "admin",
+    params: runPath,
+    response: RunDetail,
+  },
+  {
+    operationId: "recompute_run",
+    method: "post",
+    path: "/runs/{run_id}/recompute",
+    minRole: "operator",
+    status: 202,
+    params: runPath,
+    body: RecomputeRequest,
+    response: RecomputeAccepted,
+  },
+  {
+    operationId: "retry_blocked_queries",
+    method: "post",
+    path: "/runs/{run_id}/retry-blocked",
+    minRole: "operator",
+    status: 202,
+    params: runPath,
+    response: Accepted,
+  },
+  {
+    operationId: "list_run_queries",
+    method: "get",
+    path: "/runs/{run_id}/queries",
+    minRole: "viewer",
+    params: runPath,
+    query: z.object({
+      source: z.string().optional(),
+      status: QueryStatus.optional(),
+      expand: z.literal("attempts").optional(),
+      cursor: cursor(),
+      limit: limit(100, 200),
+    }),
+    response: QueryLogPage,
+  },
+  {
+    operationId: "list_run_snapshots",
+    method: "get",
+    path: "/runs/{run_id}/snapshots",
+    minRole: "viewer",
+    params: runPath,
+    response: z.array(SnapshotItem),
+  },
+]);

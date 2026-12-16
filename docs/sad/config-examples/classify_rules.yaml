@@ -1,0 +1,34 @@
+schema_ver: "1"
+labels: [wholesaler, distributor, trading, supply_chain, oem, retail, unrelated]
+near_types:                     # dùng cho scoring type_match = 0.5
+  wholesaler:   [distributor, trading]
+  distributor:  [wholesaler, trading]
+  trading:      [wholesaler, distributor, supply_chain]
+  supply_chain: [trading]
+rules:                          # áp theo thứ tự, luật đầu tiên khớp thắng; ghi đè gợi ý LLM
+  - id: oem_1688_manufacturer
+    when: {claim_in: {field: 1688.business_model, values: [生产厂家, 加工定制]}}
+    label: oem
+    reason: "1688 ghi loại hình là nhà sản xuất"
+  - id: oem_self_described
+    when: {claim_matches: {field: self_described_type, regex: "工厂|代工|OEM|ODM|加工厂"}}
+    label: oem
+    reason: "Tự mô tả là nhà máy / gia công"
+  - id: distributor_agent
+    when: {claim_matches: {field: self_described_type, regex: "总代理|一级代理|经销商"}}
+    label: distributor
+    reason: "Tự nhận đại lý / nhà phân phối"
+  - id: retail_store
+    when:
+      all:
+        - {claim_matches: {field: self_described_type, regex: "零售|专柜|门店|实体店"}}
+        - {not: {has_claim: wholesale_signals}}
+    label: retail
+    reason: "Cửa hàng bán lẻ, không có dấu hiệu bán sỉ"
+  - id: unrelated
+    when:
+      all:
+        - {not: {has_target_brand: true}}
+        - {not: {text_matches: "化妆品|护肤|彩妆|美妆"}}
+    label: unrelated
+    reason: "Không nhắc brand mục tiêu và không liên quan mỹ phẩm"

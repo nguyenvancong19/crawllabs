@@ -1,0 +1,22 @@
+{
+  "name": "@sourcinghub/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HTTP API contract: zod schemas, operation table and OpenAPI generator (spec-first, SAD 08).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

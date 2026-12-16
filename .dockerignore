@@ -1,0 +1,16 @@
+# Never in an image: secrets, contract documents with personal data, local data, other projects.
+**/.env
+**/.env.*
+!.env.example
+**/*.docx
+crawl-lab
+/data/
+/apps/worker/data/
+.git
+.claude
+**/node_modules
+**/dist
+# Workspace manifests stay (pnpm resolves the lockfile per project); their sources do not.
+web/*
+!web/package.json
+docs

@@ -1,0 +1,56 @@
+/*
+ * Design tokens. Identity kept from crawl-lab (navy sidebar, teal primary, cool canvas);
+ * every text/background pair below is ≥ 4.5:1 (UI borders ≥ 3:1), checked by script.
+ * Light theme only (ADR 0010).
+ */
+:root {
+  --background: #f6f8fb;
+  --foreground: #202b3e;
+  --card: #ffffff;
+  --card-foreground: #202b3e;
+  --popover: #ffffff;
+  --popover-foreground: #202b3e;
+  --primary: #147a70;
+  --primary-foreground: #ffffff;
+  --secondary: #edf2f6;
+  --secondary-foreground: #344459;
+  --muted: #eff3f7;
+  --muted-foreground: #526175;
+  --accent: #e3f3f0;
+  --accent-foreground: #0f5e56;
+  --destructive: #c42b2b;
+  --border: #e4e9ef;
+  --input: #8494a8;
+  --ring: #147a70;
+  --radius: 0.6rem;
+
+  --sidebar: #101c2e;
+  --sidebar-foreground: #c1cbd9;
+  --sidebar-muted: #8fa0b6;
+  --sidebar-primary: #85dbcb;
+  --sidebar-primary-foreground: #101c2e;
+  --sidebar-accent: #22384a;
+  --sidebar-accent-foreground: #e0fff7;
+  --sidebar-border: #26364a;
+  --sidebar-ring: #63bbaa;
+
+  /* Semantic tone pairs (fg on bg) */
+  --tone-success-fg: #166534;  --tone-success-bg: #dcfce7;
+  --tone-strong-fg: #14532d;   --tone-strong-bg: #bbf7d0;
+  --tone-warning-fg: #92400e;  --tone-warning-bg: #fef3c7;
+  --tone-orange-fg: #9a3412;   --tone-orange-bg: #ffedd5;
+  --tone-danger-fg: #b91c1c;   --tone-danger-bg: #fee2e2;
+  --tone-info-fg: #1e40af;     --tone-info-bg: #dbeafe;
+  --tone-neutral-fg: #374151;  --tone-neutral-bg: #eef2f6;
+  --tone-teal-fg: #115e59;     --tone-teal-bg: #ccfbf1;
+  --tone-violet-fg: #5b21b6;   --tone-violet-bg: #ede9fe;
+  --tone-pink-fg: #9d174d;     --tone-pink-bg: #fce7f3;
+  --tone-note-fg: #334155;     --tone-note-bg: #e8eef6;
+  --tone-new-fg: #0f5e56;      --tone-new-bg: #d5f2ee;
+
+  --space-page: clamp(1rem, 0.5rem + 2vw, 2rem);
+  --content-max: 1650px;
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -1,0 +1,108 @@
+schema_ver: "1"
+# Kết quả tìm kiếm giống hệt (cùng nguồn, khu vực, độ sâu, từ khóa) trong N ngày được dùng lại, không trả phí
+# DataForSEO lần nữa. 0 = luôn tìm mới. Mỗi lần chạy có thể chọn riêng khi tạo (reuse_days).
+reuse: {serp_days: 14}
+baidu:
+  enabled: true
+  provider: dataforseo
+  mode: standard               # standard (task_post + pingback/task_get) | live
+  depth: 100
+  rate: {per: 60s, count: 100}
+  exclude_ads: true
+bing_cn:
+  enabled: true
+  provider: dataforseo
+  mode: standard
+  depth: 100
+  language: zh-CN
+  rate: {per: 60s, count: 100}
+# 百度爱采购: tìm qua Bing (DataForSEO) giới hạn site:b2b.baidu.com, không cần tài khoản/đăng nhập.
+# Chỉ giữ trang shop (/shop/<id>); thông tin hồ sơ shop đọc từ trang shop. Bật mặc định từ run 9
+# (Longlist liên quan 76% cùng Baidu + Bing).
+baidu_b2b:
+  enabled: true
+  provider: dataforseo
+  mode: standard
+  depth: 50
+  language: zh-CN
+  site_filter: b2b.baidu.com
+  rate: {per: 60s, count: 100}
+website:
+  enabled: true
+  egress: sg                   # sg | hk | proxy:<name>
+  # Proxy khi cần (HĐ 6.4: chỉ proxy Bên A đã duyệt — make admin ARGS="proxy approve <label> --ref …").
+  # fallback: tải thẳng trước; domain đang bị ngắt mạch hoặc trang timeout/403/503 thì đi qua proxy.
+  proxy: {label: null, use: fallback}
+  concurrency: 16
+  per_domain: {rate: {per: 6s, count: 1}, delay_jitter_s: [1, 4]}
+  timeout_s: 30
+  max_body_mb: 8
+  max_redirects: 5
+  render: auto                 # http | browser | auto
+  render_threshold_chars: 300
+  max_pages_per_domain: 4
+  subpage_anchors: [联系我们, 联系方式, 关于我们, 公司简介, 公司介绍]
+  respect_robots: true
+  screenshot: {min_relevance: 0.3, max_height_px: 12000, quality: 75}
+  retry: {max_attempts: 4, base_s: 20}
+  circuit: {failure_threshold: 5, cooldown_s: 600}
+  # Trang tra cứu doanh nghiệp (qcc, tianyancha, qixin, gsxt) chặn bot: tra cứu do người làm (Bước 10).
+  exclude_domains: [baidu.com, bing.com, weibo.com, zhihu.com, douyin.com, xiaohongshu.com, taobao.com, jd.com, tmall.com, qcc.com, tianyancha.com, qixin.com, gsxt.gov.cn, wikipedia.org, csdn.net, liepin.com, zhaopin.com, 51job.com, zhipin.com, lagou.com]
+  directory_domains: []        # trang thư mục/rao vặt — vẫn fetch, gắn site_kind=directory
+  strip_query_params: [utm_*, spm, from, tracelog, bd_vid]
+  # Trang không phải nhà cung cấp (tin tức/blog, tuyển dụng; cho phép website chính hãng mặc định):
+  # vẫn lưu làm bằng chứng nhưng không lấy thông tin supplier. Mẫu là regex, so với tiêu đề/đường dẫn viết thường.
+  # Kết quả tìm kiếm không bao giờ là nhà cung cấp: bỏ trước khi tải trang (cá cược luôn bị chặn trong code).
+  # Nhóm domain: `ten.*` khớp mọi đuôi (interflora.com, interflora.co.uk). Thêm/bớt theo kết quả thực tế.
+  serp_filter:
+    blocked_domain_groups:
+      app_game: [apkpure.com, apkmirror.com, apkpure.net, uptodown.com, softonic.com, 4399.com, 7k7k.com, 3dmgame.com, gamersky.com, 17173.com, poki.com, poki.cn, crazygames.com, miniclip.com, steampowered.com, play.google.com, apps.apple.com, 52pojie.cn, pc6.com, onlinedown.net, cr173.com, downxia.com, 9game.cn]
+      big_tech: [openai.com, chatgpt.com, microsoft.com, live.com, bing.com, google.com, youtube.com, meta.com, facebook.com, instagram.com, whatsapp.com, x.com, twitter.com, linkedin.com, apple.com, amazon.com, activision.com, blizzard.com, netflix.com, tiktok.com, reddit.com, quora.com, wikipedia.org, github.com]
+      jobs: [zhipin.com, liepin.com, zhaopin.com, 51job.com, lagou.com, 58.com, ganji.com, job5156.com, kanzhun.com, indeed.com, glassdoor.com]
+      forums_qa: [tieba.baidu.com, zhidao.baidu.com, douban.com, plcforum.*, hupu.com, iask.sina.com.cn, wenwen.sogou.com]
+      flowers_gifts: [interflora.*, arenaflowers.com, 1-800-flowers.com, ftd.com, proflowers.com, teleflora.com, bloomandwild.com, flowerstore.*, roseonly.com.cn, hua.com]
+      # Báo chí / cổng tin và nền tảng (run 9: zol, chinadaily, gmw, accio lọt vào Longlist).
+      news_media: [chinadaily.com.cn, gmw.cn, zol.com.cn, people.com.cn, xinhuanet.com, news.cn, cctv.com, chinanews.com.cn, thepaper.cn, ifeng.com, cnr.cn, ce.cn, youth.cn, huanqiu.com, jiemian.com, 36kr.com, yicai.com, eastmoney.com, cosmetics.com.cn]
+      platforms: [accio.com, aliexpress.com]
+    # Narrow phrases only: RE2 \b is ASCII, so a bare "mod" would also hit 经典mod款; forums are blocked by domain.
+    blocked_title: "app下载|apk下载|免费下载|下载安装|手游|游戏|破解|外挂|招聘|鲜花速递|送花|花店|flower delivery|\\bapk\\b|mod版|mod菜单"
+    require_chinese: true
+    require_brand_mention: true
+  page_kind:
+    exclude_brand_official: false
+    publisher_hosts: [baijiahao.baidu.com, mp.weixin.qq.com, zhuanlan.zhihu.com, toutiao.com, 163.com, sohu.com, sina.com.cn, sina.cn, ifeng.com, qq.com, xinhuanet.com, people.com.cn, chinanews.com.cn, thepaper.cn, jiemian.com, dayoo.com, yicai.com, 36kr.com, huxiu.com, pclady.com.cn, onlylady.com, yoka.com, rayli.com.cn, github.com]
+    recruitment_hosts: [liepin.com, zhaopin.com, 51job.com, zhipin.com, lagou.com, 58.com, ganji.com, job5156.com]
+    recruitment_title: "招聘|诚聘|急聘|求职|职位|岗位|薪资|hiring|job opening"
+    editorial_path: "/(?:news|blogs?|articles?|press|reviews?|zixun|xinwen|资讯|新闻|评测)(?:/|[._-]|$)"
+    editorial_title: "评测|测评|使用心得|好用吗|怎么样|排行榜|选购指南|真假鉴别|怎么辨别|新闻|资讯|review|blog|buying guide"
+    jsonld_editorial_types: [Article, NewsArticle, BlogPosting, Review, ReportageNewsArticle]
+alibaba1688:
+  enabled: true
+  profiles: {site: alibaba1688, pick: lru, prefer_checkpoint_profile: true, lease_s: 600}
+  global_rate: {per: 60s, count: 20}     # trần toàn cục src:alibaba1688, không tăng theo số profile
+  egress: sg
+  delay_s: [8, 25]
+  max_pages_per_hour: 120
+  active_hours: {start: "08:00", end: "23:00", tz: Asia/Shanghai}
+  max_shops_per_query: 20
+  company_search: {enabled: true, max_pages: 10}
+  page_handling_attempts: 3   # chỉ chuyển sang cần người sau khi xử lý thông thường không thành công
+  session_check_every_min: 45
+  session_check_url: https://work.1688.com/   # trang nhẹ cần đăng nhập; bị chuyển về login.* = mất phiên
+  login_url: https://login.1688.com/          # mở sẵn cho người đăng nhập qua VNC
+  captchas_before_cooldown: 2                 # gặp CAPTCHA liên tiếp ≥ n → profile nghỉ cooldown_s
+  cooldown_s: 1800
+  human_task_timeout_h: 4
+  circuit: {failure_threshold: 2, cooldown_s: 1800}
+  detect:
+    login_url_patterns: ["login.1688.com", "login.taobao.com", "passport.1688.com", "passport.alibaba.com"]
+    captcha_url_patterns: ["/punish", "_____tmd_____"]
+    captcha_selectors: ["#nc_1_n1z", ".nc-container", "#baxia-dialog-content"]
+  selectors:                   # cấu hình được khi giao diện 1688 đổi (HĐ 7.2)
+    shop_name: ".company-name"
+    business_model: ".biz-type"
+    chengxintong_years: ".year-num"
+    badges: ".shop-badge"
+amap:
+  enabled: false               # bật khi Bên A có key hợp lệ cho mục đích kinh doanh
+  rate: {per: 60s, count: 30}

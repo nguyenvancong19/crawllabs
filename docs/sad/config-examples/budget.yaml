@@ -1,0 +1,6 @@
+schema_ver: "1"
+currency: USD
+per_run:   {serp: 0.5, llm: 3.0}
+per_month: {serp: 10,  llm: 50}
+warn_ratio: 0.8
+on_exceed: skip_source         # skip_source | fail_run

@@ -1,0 +1,25 @@
+{
+  "name": "@sourcinghub/browser-host",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser host agent: one Chromium per browser profile with its own virtual display, VNC and CDP (ADR 0011). No fingerprinting (ADR 0012).",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "fastify": "^5.12.5",
+    "playwright-core": "^1.64.0",
+    "ws": "8.18.3",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/ws": "8.18.1",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

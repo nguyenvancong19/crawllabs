@@ -1,0 +1,61 @@
+# Local development dependencies: PostgreSQL + MinIO.
+# Usage: docker compose -f deploy/compose.dev.yml up -d
+name: sourcinghub-saas
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:1125:1025", "127.0.0.1:8125:8025"]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sourcinghub
+      POSTGRES_USER: sourcinghub
+      POSTGRES_PASSWORD: sourcinghub
+    ports: ["127.0.0.1:${SOURCINGHUB_PG_PORT:-56432}:5432"]
+    volumes: [pg_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sourcinghub -d sourcinghub"]
+      interval: 5s
+      retries: 10
+  minio:
+    image: coollabsio/minio:latest
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: sourcinghub
+      MINIO_ROOT_PASSWORD: sourcinghub-local-storage
+    ports: ["127.0.0.1:${SOURCINGHUB_MINIO_PORT:-60000}:9000", "127.0.0.1:${SOURCINGHUB_MINIO_CONSOLE_PORT:-60001}:9001"]
+    volumes: [minio_data:/data]
+  minio-init:
+    image: coollabsio/minio:latest
+    depends_on: 
+      - minio
+    environment:
+      MC_HOST_sourcinghub: "http://sourcinghub:sourcinghub-local-storage@minio:9000"
+    entrypoint: ["/usr/bin/mc"]
+    command:
+      - mb
+      - --ignore-existing
+      - sourcinghub/sourcinghub-evidence
+    restart: on-failure
+  # Browser profiles for 1688 (ADR 0011): stock Chromium per profile, VNC/CDP only via the agent.
+  # `docker compose --env-file .env -f deploy/compose.dev.yml --profile browser up -d --build`
+  browser-host:
+    profiles: ["browser"]
+    build: { context: .., dockerfile: deploy/browser-host/Dockerfile }
+    image: sourcinghub-browser-host:dev
+    environment:
+      HOST_ID: sg
+      BROWSER_HOST_TOKEN: ${BROWSER_HOST_TOKEN:-}  # bắt buộc ≥ 32 ký tự; agent từ chối khởi động nếu thiếu
+      CAPACITY: ${BROWSER_HOST_CAPACITY:-2}
+      # Chromium's own sandbox stays on; seccomp-chromium.json = Docker's default + namespace syscalls.
+      CHROMIUM_NO_SANDBOX: ${CHROMIUM_NO_SANDBOX:-0}
+    ports: ["127.0.0.1:${SOURCINGHUB_BROWSER_HOST_PORT:-8888}:8788"]
+    volumes: [browser_profiles:/profiles]
+    shm_size: 1gb
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true", "seccomp=./browser-host/seccomp-chromium.json"]
+    restart: unless-stopped
+volumes:
+  pg_data:
+  minio_data:
+  browser_profiles:

@@ -1,0 +1,16 @@
+{
+  "URLBlocklist": [
+    "file://*", "chrome://*", "view-source:*", "devtools://*", "chrome-extension://*", "javascript://*",
+    "localhost", "127.0.0.1", "[::1]", "0.0.0.0",
+    "host.docker.internal", "gateway.docker.internal", "169.254.169.254", "metadata.google.internal",
+    "postgres", "minio", "api", "worker", "browser-host", "caddy", "n8n"
+  ],
+  "URLAllowlist": ["chrome://newtab", "chrome://new-tab-page"],
+  "DownloadRestrictions": 3,
+  "PasswordManagerEnabled": false,
+  "BrowserSignin": 0,
+  "SyncDisabled": true,
+  "ExtensionInstallBlocklist": ["*"],
+  "DefaultBrowserSettingEnabled": false,
+  "PrintingEnabled": false
+}

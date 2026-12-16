@@ -1,0 +1,13 @@
+schema_ver: "1"
+channels:
+  telegram: {enabled: true, secret: telegram, chat_id: ""}      # bot token lưu ở provider_secret
+  email:    {enabled: false, smtp_secret: smtp, to: []}
+  webhook:  {enabled: false, url: "", hmac_secret: n8n_webhook}  # n8n
+events:
+  human_task.opened:      [telegram, webhook]
+  run.status_changed:     {channels: [telegram, webhook], only_status: [completed, completed_with_pending, failed]}
+  source.degraded:        [telegram]
+  profile.status_changed: {channels: [telegram], only_status: [needs_login, error]}
+  budget.warning:         [telegram]
+  budget.exceeded:        [telegram, webhook]
+  export.ready:           [webhook]

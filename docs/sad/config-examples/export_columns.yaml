@@ -1,0 +1,72 @@
+schema_ver: "1"
+# Bật/tắt, đổi thứ tự, đổi nhãn không cần sửa code (HĐ 12.2, PL03 #14).
+# `field` tham chiếu khóa trong supplier_version.canonical / claim; mọi trường đã thu thập đều chọn được.
+# `a.b` = canonical["a"]["b"] (khóa chuỗi). `width` theo đơn vị ký tự (độ rộng cột Excel). `wrap: true` bật xuống dòng.
+supplier_columns:
+  - {field: rank,              label: "Hạng",                 enabled: true,  width: 6}
+  - {field: name,              label: "Tên supplier",         enabled: true,  width: 30}
+  - {field: legal_name,        label: "Tên pháp nhân",        enabled: true,  width: 30}
+  - {field: uscc,              label: "Mã tín dụng DN",       enabled: true,  width: 20}
+  - {field: is_new,            label: "Mới",                  enabled: true,  width: 6}
+  - {field: supplier_type,     label: "Loại hình",            enabled: true,  width: 14}
+  - {field: type_reason,       label: "Lý do phân loại",      enabled: true,  width: 30, wrap: true}
+  - {field: brands,            label: "Brand kinh doanh",     enabled: true,  width: 20}
+  - {field: wholesale_signals, label: "Dấu hiệu bán sỉ/B2B",  enabled: true,  width: 24}
+  - {field: moq,               label: "MOQ",                  enabled: true,  width: 12}
+  - {field: price_info,        label: "Giá",                  enabled: true,  width: 16}
+  - {field: scale_signals,     label: "Quy mô / kho",         enabled: true,  width: 20}
+  - {field: trade_signals,     label: "Import-export / SCM",  enabled: true,  width: 20}
+  - {field: address,           label: "Địa chỉ",              enabled: true,  width: 36}
+  - {field: phones,            label: "SĐT",                  enabled: true,  width: 18}
+  - {field: wechat_ids,        label: "WeChat",               enabled: true,  width: 14}
+  - {field: emails,            label: "Email",                enabled: true,  width: 20}
+  - {field: website,           label: "Website",              enabled: true,  width: 22}
+  - {field: contact_person,    label: "Người liên hệ",        enabled: true,  width: 14}
+  - {field: 1688.chengxintong_years, label: "Số năm 诚信通",   enabled: true,  width: 10}
+  - {field: 1688.badges,       label: "Badge 1688",           enabled: true,  width: 18}
+  - {field: 1688.service_scores, label: "Điểm dịch vụ 1688",  enabled: true,  width: 16}
+  - {field: 1688.repeat_rate,  label: "Tỷ lệ quay lại",       enabled: true,  width: 10}
+  - {field: 1688.sales_volume, label: "Đã bán",               enabled: false, width: 10}
+  - {field: verification,      label: "Trạng thái xác minh",  enabled: true,  width: 28}
+  - {field: risk_flags,        label: "Cờ rủi ro",            enabled: true,  width: 28}
+  - {field: score_total,       label: "Điểm",                 enabled: true,  width: 8}
+  - {field: score_explanation, label: "Giải thích điểm",      enabled: true,  width: 48, wrap: true}
+  - {field: sources,           label: "URL nguồn",            enabled: true,  width: 40}
+sheets:
+  - {key: guide,         label: "Hướng dẫn",          enabled: true}
+  - {key: shortlist,     label: "Shortlist",          enabled: true}
+  - {key: longlist,      label: "Longlist",           enabled: true}
+  - {key: evidence,      label: "Bằng chứng",         enabled: true}
+  - {key: risk,          label: "Rủi ro",             enabled: true}
+  - {key: human_tasks,   label: "Việc chờ người",     enabled: true}
+  - {key: run_config,    label: "Cấu hình lần chạy",  enabled: true}
+  - key: discovery_log
+    label: "Log discovery"
+    enabled: true
+    tables:                      # PL01 §11 — cả 3 bảng bắt buộc cho PL03 #13
+      queries:
+        - {field: source,        label: "Nguồn",            width: 12}
+        - {field: query_text,    label: "Truy vấn",         width: 30}
+        - {field: last_ran_at,   label: "Thời điểm",        width: 18}
+        - {field: status,        label: "Trạng thái",       width: 14}
+        - {field: result_count,  label: "Số kết quả",       width: 10}
+        - {field: reason,        label: "Lý do",            width: 30, wrap: true}
+        - {field: attempts,      label: "Số lần chạy lại",  width: 10}
+      summary_by_source:
+        - {field: source,            label: "Nguồn"}
+        - {field: queries_run_total, label: "Đã chạy / tổng"}
+        - {field: queries_ok,        label: "Thành công"}
+        - {field: suppliers,         label: "Số supplier"}
+      url_to_supplier:
+        - {field: url,               label: "URL",               width: 50}
+        - {field: source,            label: "Nguồn",             width: 12}
+        - {field: query_text,        label: "Truy vấn",          width: 28}
+        - {field: fetch_status,      label: "Trạng thái tải",    width: 12}
+        - {field: created_suppliers, label: "Tạo supplier",      width: 30, wrap: true}
+        - {field: updated_suppliers, label: "Cập nhật supplier", width: 30, wrap: true}
+format:
+  cjk_font: Microsoft YaHei      # Windows; macOS Excel tự thay bằng PingFang SC
+  evidence_link: ui              # ui → https://<host>/evidence/{id}?kind=shot (UI lo đăng nhập)
+                                 # signed → link API kèm token đọc-only, hết hạn sau signed_link_ttl_days
+  signed_link_ttl_days: 30
+  escape_formulas: true

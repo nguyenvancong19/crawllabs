@@ -1,0 +1,31 @@
+{
+  "name": "@sourcinghub/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure supplier-sourcing pipeline logic (no I/O): normalisation, dedup, cross-check, rules, scoring.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "libphonenumber-js": "^1.13.14",
+    "node-html-parser": "^9.0.4",
+    "opencc-js": "^1.4.2",
+    "re2-wasm": "^1.0.2",
+    "tldts": "^7.4.16",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.10.2",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

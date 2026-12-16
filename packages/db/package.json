@@ -1,0 +1,31 @@
+{
+  "name": "@sourcinghub/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PostgreSQL access: connection pool and forward-only SQL migrations (SAD 07).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./test/support.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "migrate": "tsx --env-file-if-exists=../../.env src/cli.ts migrate",
+    "codegen": "kysely-codegen --dialect postgres --url ${DATABASE_URL:-postgresql://sourcinghub:sourcinghub@localhost:56432/sourcinghub} --default-schema sourcing --include-pattern 'sourcing.*' --date-parser string --out-file src/schema.ts"
+  },
+  "dependencies": {
+    "@sourcinghub/core": "workspace:*",
+    "kysely": "^0.29.6",
+    "pg": "^8.23.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/pg": "^8.23.1",
+    "kysely-codegen": "^0.20.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

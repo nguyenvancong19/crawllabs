@@ -1,0 +1,41 @@
+{
+  "name": "@sourcinghub/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "graphile-worker jobs: keyword wave, discovery, fetch, render, upload (SAD 04).",
+  "scripts": {
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "longlist": "tsx --env-file-if-exists=../../.env src/cli/longlist.ts",
+    "admin": "tsx --env-file-if-exists=../../.env src/cli/admin.ts",
+    "apify:recover": "tsx --env-file-if-exists=../../.env src/cli/apify-recover.ts",
+    "apify:costs": "tsx --env-file-if-exists=../../.env src/cli/apify-costs.ts",
+    "apify:doctor": "tsx --env-file-if-exists=../../.env src/cli/apify-doctor.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "2.0.2",
+    "@sourcinghub/core": "workspace:*",
+    "@sourcinghub/db": "workspace:*",
+    "@sourcinghub/export": "workspace:*",
+    "@sourcinghub/infra": "workspace:*",
+    "@sourcinghub/sources": "workspace:*",
+    "graphile-worker": "^0.18.0",
+    "kysely": "^0.29.6",
+    "pg": "^8.23.1",
+    "playwright-core": "^1.64.0",
+    "sharp": "^0.35.5",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/pg": "^8.23.1",
+    "ai": "^7.0.137",
+    "exceljs": "^4.4.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.3"
+  }
+}

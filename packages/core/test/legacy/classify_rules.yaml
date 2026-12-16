@@ -1,0 +1,87 @@
+schema_ver: "1"
+labels: [wholesaler, distributor, trading, supply_chain, oem, retail, brand_owner, unrelated]
+near_types:                     # dùng cho scoring type_match = 0.5
+  wholesaler:   [distributor, trading]
+  distributor:  [wholesaler, trading]
+  trading:      [wholesaler, distributor, supply_chain]
+  supply_chain: [trading]
+rules:                          # áp theo thứ tự, luật đầu tiên khớp thắng; ghi đè gợi ý LLM
+  # Chủ thương hiệu (雅诗兰黛(上海)商贸, 广州珂拉琪化妆品…): không phải nhà cung cấp trung gian.
+  - id: brand_owner_name
+    when: {name_contains_target_brand: true}
+    label: brand_owner
+    reason: "Tên công ty chứa tên thương hiệu mục tiêu — công ty của chính chủ thương hiệu"
+  - id: brand_owner_site
+    when: {official_brand_site: true}
+    label: brand_owner
+    reason: "Website chính hãng của thương hiệu"
+  # Quầy/cửa hàng chính hãng và kênh miễn thuế bán lẻ, không phải nguồn sỉ (中免日上, 专柜, 旗舰店).
+  - id: official_retail_channel
+    when:
+      all:
+        - any:
+            - {claim_matches: {field: company_name, regex: "免税|中免|日上|旗舰店|专柜|百货|购物中心|商场"}}
+            - {claim_matches: {field: legal_name, regex: "免税|中免|日上|旗舰店|专柜|百货|购物中心|商场"}}
+        - {not: {claim_matches: {field: company_name, regex: "批发|贸易|商贸|供应链|进出口"}}}
+        - {not: {claim_matches: {field: legal_name, regex: "批发|贸易|商贸|供应链|进出口"}}}
+    label: retail
+    reason: "Quầy chính hãng / cửa hàng miễn thuế / trung tâm thương mại — kênh bán lẻ, không phải nguồn sỉ"
+  - id: oem_1688_manufacturer
+    when: {claim_in: {field: 1688.business_model, values: [生产厂家, 加工定制]}}
+    label: oem
+    reason: "1688 ghi loại hình là nhà sản xuất"
+  - id: oem_self_described
+    when: {claim_matches: {field: self_described_type, regex: "工厂|代工|OEM|ODM|加工厂"}}
+    label: oem
+    reason: "Tự mô tả là nhà máy / gia công"
+  - id: distributor_agent
+    when: {claim_matches: {field: self_described_type, regex: "总代理|一级代理|经销商"}}
+    label: distributor
+    reason: "Tự nhận đại lý / nhà phân phối"
+  - id: retail_store
+    when:
+      all:
+        - {claim_matches: {field: self_described_type, regex: "零售|专柜|门店|实体店"}}
+        - {not: {has_claim: wholesale_signals}}
+    label: retail
+    reason: "Cửa hàng bán lẻ, không có dấu hiệu bán sỉ"
+  - id: wrong_form_only
+    when:
+      all:
+        - {has_claim: wrong_form}
+        - {not: {has_target_brand: true}}
+    label: unrelated
+    reason: "Chỉ nhắc brand cạnh máy móc / nguyên liệu / vỏ chai, bao bì / hướng dẫn — không bán thành phẩm"
+  - id: unrelated
+    when:
+      all:
+        - {not: {has_target_brand: true}}
+        - {not: {text_matches: "化妆品|护肤|彩妆|美妆"}}
+    label: unrelated
+    reason: "Không nhắc brand mục tiêu và không liên quan mỹ phẩm"
+  # Luật dự phòng (fallback: true): chỉ áp khi LLM không gợi ý được — chạy được cả khi chưa bật LLM.
+  - id: supply_chain_name
+    fallback: true
+    when: {claim_matches: {field: legal_name, regex: "供应链"}}
+    label: supply_chain
+    reason: "Tên pháp nhân là công ty chuỗi cung ứng"
+  - id: supply_chain_company
+    fallback: true
+    when: {claim_matches: {field: company_name, regex: "供应链"}}
+    label: supply_chain
+    reason: "Tên công ty là công ty chuỗi cung ứng"
+  - id: wholesaler_signals
+    fallback: true
+    when: {has_claim: wholesale_signals}
+    label: wholesaler
+    reason: "Trang có dấu hiệu bán sỉ (批发, 一件代发, 起批…)"
+  - id: trading_name
+    fallback: true
+    when: {claim_matches: {field: legal_name, regex: "贸易|商贸|进出口"}}
+    label: trading
+    reason: "Tên pháp nhân là công ty thương mại"
+  - id: trading_company
+    fallback: true
+    when: {claim_matches: {field: company_name, regex: "贸易|商贸|进出口"}}
+    label: trading
+    reason: "Tên công ty là công ty thương mại"
