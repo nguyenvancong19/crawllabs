@@ -1,6 +1,6 @@
 # Rà soát Crawl-Lab và kế hoạch
 
-Ứng dụng React dùng TanStack Router, React Query và các component có sẵn. Fastify đăng ký route theo hợp đồng Zod. API dùng Kysely và PostgreSQL. Worker xử lý truy vấn, thu thập, chấm điểm và xuất file. Browser host xử lý phiên trình duyệt 1688. Kho đối tượng lưu bằng chứng. Có 17 migration đến 0016, gồm hai tệp 0008 khác tên.
+Ứng dụng React dùng TanStack Router, React Query và các component có sẵn. Fastify đăng ký route theo hợp đồng Zod. API dùng Kysely và PostgreSQL. Worker xử lý truy vấn, thu thập, chấm điểm và xuất file. Browser host xử lý phiên trình duyệt 1688. Kho đối tượng lưu bằng chứng. Có 18 migration đến 0017, gồm hai tệp 0008 khác tên.
 
 ## Hiện trạng và thứ tự triển khai
 
@@ -12,9 +12,9 @@
 ## Trang và quyền
 
 - Công khai gồm /login với đăng ký, gửi lại và xác minh. Trang 404 xử lý URL không tồn tại.
-- viewer đọc dữ liệu của chính mình tại /, /runs, /runs/$runId và /evidence/$evidenceId. USER tương ứng operator có thêm /runs/new, hủy, tính lại và xuất kết quả trong phạm vi API cho phép.
+- viewer đọc dữ liệu của chính mình tại /, /runs, /runs/$runId và /evidence/$evidenceId. USER tương ứng operator có thêm /runs/new, nhận và xử lý việc của lần chạy cá nhân, nhập và xem danh sách đối chiếu riêng. Hủy, tính lại, chạy lại và xuất file là quyền Admin.
 - ADMIN tương ứng admin có thêm /settings/users, /settings/llm, /settings/sources, /settings/proxies, /configs, /reference-lists, /browser-profiles, /human-tasks, /human-tasks/$taskId/session, /usage và /schedules. Quyền quản trị không tự cấp quyền đọc nội dung nhiệm vụ của người khác.
-- Các mức dưới đây áp dụng với phiên đăng nhập. API key còn bị giới hạn scope. Ticket SSE dùng một lần. URL bằng chứng đã ký là quyền truy cập theo liên kết, người có link có thể mở khi còn hạn và chủ sở hữu còn hoạt động. WebSocket VNC yêu cầu quyền Admin và nhiệm vụ đã nhận.
+- Các mức dưới đây áp dụng với phiên đăng nhập. API key còn bị giới hạn scope. Ticket SSE dùng một lần. URL bằng chứng đã ký là quyền truy cập theo liên kết, người có link có thể mở khi còn hạn và chủ sở hữu còn hoạt động. WebSocket VNC yêu cầu nhiệm vụ đã nhận và tài khoản đang hoạt động. Operator chỉ xử lý nhiệm vụ thuộc lần chạy của mình. Việc không gắn với lần chạy chỉ dành cho Admin.
 
 ## Danh mục API
 
@@ -49,14 +49,14 @@ GET | /api/v1/events | stream_events | viewer
 POST | /api/v1/events/ticket | create_event_ticket | viewer
 GET | /api/v1/evidence/{evidence_id} | get_evidence | viewer
 GET | /api/v1/evidence/{evidence_id}/content | get_evidence_content | viewer
-GET | /api/v1/exports/{export_id} | get_export | viewer
-GET | /api/v1/exports/{export_id}/download | download_export | viewer
+GET | /api/v1/exports/{export_id} | get_export | admin
+GET | /api/v1/exports/{export_id}/download | download_export | admin
 GET | /api/v1/health | health | Công khai
-GET | /api/v1/human-tasks | list_human_tasks | admin
-GET | /api/v1/human-tasks/{task_id} | get_human_task | admin
-POST | /api/v1/human-tasks/{task_id}/claim | claim_human_task | admin
-POST | /api/v1/human-tasks/{task_id}/release | release_human_task | admin
-POST | /api/v1/human-tasks/{task_id}/resolve | resolve_human_task | admin
+GET | /api/v1/human-tasks | list_human_tasks | operator
+GET | /api/v1/human-tasks/{task_id} | get_human_task | operator
+POST | /api/v1/human-tasks/{task_id}/claim | claim_human_task | operator
+POST | /api/v1/human-tasks/{task_id}/release | release_human_task | operator
+POST | /api/v1/human-tasks/{task_id}/resolve | resolve_human_task | operator
 GET | /api/v1/llm/providers | list_llm_providers | admin
 PUT | /api/v1/llm/providers/{name}/secret | put_llm_provider_secret | admin
 POST | /api/v1/llm/test | test_llm | admin
@@ -75,10 +75,10 @@ POST | /api/v1/proxies/{proxy_id}/approve | approve_proxy | admin
 POST | /api/v1/proxies/{proxy_id}/probe | probe_proxy | admin
 POST | /api/v1/proxies/{proxy_id}/revoke | revoke_proxy | admin
 GET | /api/v1/ready | ready | Công khai
-GET | /api/v1/reference-lists | list_reference_lists | admin
-POST | /api/v1/reference-lists | upload_reference_list | admin
+GET | /api/v1/reference-lists | list_reference_lists | operator
+POST | /api/v1/reference-lists | upload_reference_list | operator
 POST | /api/v1/reference-lists/{list_id}/activate | activate_reference_list | admin
-GET | /api/v1/reference-lists/{list_id}/items | list_reference_items | admin
+GET | /api/v1/reference-lists/{list_id}/items | list_reference_items | operator
 POST | /api/v1/registry-entries | create_registry_entry | admin
 GET | /api/v1/runs | list_runs | viewer
 POST | /api/v1/runs | create_run | operator
@@ -89,14 +89,14 @@ POST | /api/v1/runs/excel-preview | preview_excel_runs | admin
 POST | /api/v1/runs/keyword-preview | preview_run_keywords | operator
 GET | /api/v1/runs/{run_id} | get_run | viewer
 POST | /api/v1/runs/{run_id}/archive | archive_run | admin
-POST | /api/v1/runs/{run_id}/cancel | cancel_run | operator
+POST | /api/v1/runs/{run_id}/cancel | cancel_run | admin
 GET | /api/v1/runs/{run_id}/events | stream_run_events | viewer
-GET | /api/v1/runs/{run_id}/exports | list_run_exports | viewer
-POST | /api/v1/runs/{run_id}/exports | create_export | operator
+GET | /api/v1/runs/{run_id}/exports | list_run_exports | admin
+POST | /api/v1/runs/{run_id}/exports | create_export | admin
 GET | /api/v1/runs/{run_id}/quality-gate | get_run_quality_gate | viewer
 GET | /api/v1/runs/{run_id}/queries | list_run_queries | viewer
-POST | /api/v1/runs/{run_id}/recompute | recompute_run | operator
-POST | /api/v1/runs/{run_id}/retry-blocked | retry_blocked_queries | operator
+POST | /api/v1/runs/{run_id}/recompute | recompute_run | admin
+POST | /api/v1/runs/{run_id}/retry-blocked | retry_blocked_queries | admin
 GET | /api/v1/runs/{run_id}/snapshots | list_run_snapshots | viewer
 GET | /api/v1/runs/{run_id}/suppliers | list_run_suppliers | viewer
 GET | /api/v1/runs/{run_id}/suppliers/{supplier_id} | get_run_supplier | viewer

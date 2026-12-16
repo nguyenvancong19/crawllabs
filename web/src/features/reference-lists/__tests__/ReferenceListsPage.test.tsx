@@ -11,6 +11,9 @@ describe("ReferenceListsPage", () => {
     let uploaded = false;
     server.use(
       http.get("/api/v1/reference-lists", () => HttpResponse.json(uploaded ? [{id:1,label:"Khách tháng 10",item_count:1,is_active:true,created_at:"2026-10-01T00:00:00Z"}] : [])),
+      http.get("/api/v1/reference-lists/1/items", () => HttpResponse.json({
+        items: [{ id: 1, kind: "name", raw_value: "广州某某贸易有限公司", norm_value: "广州某某贸易有限公司" }], total: 1, next_cursor: null,
+      })),
       http.post("/api/v1/reference-lists", ({request}) => {
         expect(request.headers.get("content-type")).toContain("multipart/form-data");
         uploaded = true;
@@ -18,7 +21,7 @@ describe("ReferenceListsPage", () => {
       }),
     );
     const user = userEvent.setup();
-    renderApp("/reference-lists", {role:"admin"});
+    renderApp("/reference-lists", {role:"operator"});
 
     expect(await screen.findByText("Chưa có danh sách nào")).toBeInTheDocument();
     await user.upload(screen.getByLabelText("File CSV / XLSX"), new File(["Tên công ty,SĐT\n广州某某贸易有限公司,020-87654321\n"], "khach.csv", { type: "text/csv" }));
@@ -29,6 +32,8 @@ describe("ReferenceListsPage", () => {
     const table = await screen.findByRole("table", { name: "Danh sách đối chiếu đã tải" });
     expect(within(table).getByText("Khách tháng 10")).toBeInTheDocument();
     expect(within(table).getByText("Đang dùng")).toBeInTheDocument();
+    await user.click(within(table).getByRole("button", { name: "Khách tháng 10" }));
+    expect(await screen.findByText("广州某某贸易有限公司")).toBeInTheDocument();
   }, 15000);
 
   it("refuses files that are not CSV or XLSX before uploading", async () => {

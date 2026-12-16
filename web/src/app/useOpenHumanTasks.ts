@@ -17,7 +17,7 @@ export function useOpenHumanTaskCount(): number | undefined {
   const query = useQuery({
     queryKey: openHumanTasksKey,
     queryFn: async () => unwrap(await api.GET("/api/v1/human-tasks", { params: { query: { status: "open" } } })),
-    enabled: hasRole(user?.role, "admin"),
+    enabled: hasRole(user?.role, "operator"),
     refetchInterval: BADGE_POLL_MS,
   });
   return query.data?.length;
